@@ -108,3 +108,10 @@ button { cursor: pointer; }
 .sugestoes .nada { padding: 7px 9px; color: var(--suave); font-size: 0.8rem; }
 
 @media (max-width: 560px) { .duas { grid-template-columns: 1fr; } }
+
+/* alternar entre cronologia e árvore */
+.modos { position: fixed; top: 12px; right: 14px; z-index: 50; display: flex; padding: 3px; background: rgba(255, 255, 255, .92); border: 1px solid var(--linha); border-radius: 12px; backdrop-filter: blur(6px); }
+.modos button { position: relative; border: 0; background: transparent; padding: 6px 14px; border-radius: 9px; font-size: 0.8rem; font-weight: 500; color: var(--suave); }
+.modos button.on { color: var(--texto); }
+.modos button span { position: relative; }
+.modos .modo-fundo { position: absolute; inset: 0; background: #f0f2f7; border-radius: 9px; }

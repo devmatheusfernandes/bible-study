@@ -162,7 +162,8 @@
    "ref": "Gênesis 4:1–16; 1 João 3:12",
    "inicio": -3920,
    "links": [
-    13
+    13,
+    17
    ],
    "coluna": 2
   },
@@ -171,7 +172,10 @@
    "nome": "Enoque de Caim",
    "ref": "Gênesis 4:17, 18",
    "inicio": -3800,
-   "links": [],
+   "links": [
+    16,
+    21
+   ],
    "coluna": 2
   },
   {
@@ -194,6 +198,7 @@
    "inicio": -3791,
    "fim": -2886,
    "links": [
+    34,
     36
    ],
    "coluna": 1
@@ -213,7 +218,10 @@
    "nome": "Irade",
    "ref": "Gênesis 4:18",
    "inicio": -3720,
-   "links": [],
+   "links": [
+    17,
+    31
+   ],
    "coluna": 2
   },
   {
@@ -222,7 +230,7 @@
    "ref": "Gênesis 4:20",
    "inicio": -3410,
    "links": [
-    25
+    26
    ],
    "coluna": 2
   },
@@ -243,7 +251,9 @@
    "inicio": -3566,
    "fim": -2604,
    "mostrarDuracao": true,
-   "links": [],
+   "links": [
+    28
+   ],
    "coluna": 1
   },
   {
@@ -252,8 +262,7 @@
    "ref": "Gênesis 4:21",
    "inicio": -3405,
    "links": [
-    22,
-    37
+    26
    ],
    "coluna": 2
   },
@@ -262,7 +271,13 @@
    "nome": "Lameque (Caim)",
    "ref": "Gênesis 4:18–24",
    "inicio": -3480,
-   "links": [],
+   "links": [
+    22,
+    25,
+    30,
+    32,
+    37
+   ],
    "coluna": 2
   },
   {
@@ -282,7 +297,10 @@
    "ref": "Gênesis 5:12–17",
    "inicio": -3631,
    "fim": -2736,
-   "links": [],
+   "links": [
+    24,
+    34
+   ],
    "coluna": 1
   },
   {
@@ -300,7 +318,10 @@
    "nome": "Metusael",
    "ref": "Gênesis 4:18",
    "inicio": -3560,
-   "links": [],
+   "links": [
+    26,
+    31
+   ],
    "coluna": 2
   },
   {
@@ -308,7 +329,10 @@
    "nome": "Meujael",
    "ref": "Gênesis 4:18",
    "inicio": -3640,
-   "links": [],
+   "links": [
+    21,
+    30
+   ],
    "coluna": 2
   },
   {
@@ -316,7 +340,9 @@
    "nome": "Naamá",
    "ref": "Gênesis 4:22",
    "inicio": -3395,
-   "links": [],
+   "links": [
+    26
+   ],
    "coluna": 3
   },
   {
@@ -337,7 +363,10 @@
    "ref": "Gênesis 5:9–14",
    "inicio": -3701,
    "fim": -2791,
-   "links": [],
+   "links": [
+    19,
+    28
+   ],
    "coluna": 1
   },
   {
@@ -368,7 +397,7 @@
    "ref": "Gênesis 4:22",
    "inicio": -3400,
    "links": [
-    25
+    26
    ],
    "coluna": 3
   }
