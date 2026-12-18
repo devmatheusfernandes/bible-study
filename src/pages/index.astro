@@ -1,25 +1,17 @@
 ---
+import Cronologia from '../components/Cronologia';
 ---
 
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Bible Study</title>
-    <style>
-      html, body { height: 100%; margin: 0; }
-      body {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #fff;
-        color: #000;
-        font-family: system-ui, sans-serif;
-      }
-      h1 { font-size: 2rem; font-weight: 600; margin: 0; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bible Study · Cronologia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <h1>Bible Study</h1>
+    <Cronologia client:only="react" />
   </body>
 </html>
