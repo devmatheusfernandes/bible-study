@@ -8,6 +8,7 @@ export type Item = {
   links: number[]; // ids de itens ligados (sempre simétrico)
   imagem?: string; // data URL (ícone enviado pelo usuário)
   coluna: number; // índice da coluna (0 = primeira)
+  repeticoes?: { coluna: number; inicio: number }[]; // o item aparece de novo (anel tracejado) nestas células
 };
 
 export type Dados = { colunas: number; itens: Item[]; proximoId: number };

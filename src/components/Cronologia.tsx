@@ -18,7 +18,7 @@ type Sel = { col: number; r0: number; r1: number };
 type Editor = { item?: Item; preset?: Preset } | null;
 
 export default function Cronologia() {
-  const { dados, salvarItem, excluirItem, adicionarColuna, restaurarExemplo } = useCronologia();
+  const { dados, salvarItem, excluirItem, adicionarRepeticao, adicionarColuna, restaurarExemplo } = useCronologia();
   const { colunas, itens } = dados;
 
   const scroller = useRef<HTMLDivElement>(null);
@@ -32,7 +32,7 @@ export default function Cronologia() {
   /* ---------- linhas = anos presentes nos dados (+ uma linha vazia para um ano novo) ---------- */
   const anos = useMemo(() => {
     const s = new Set<number>();
-    itens.forEach(i => { s.add(i.inicio); if (i.mostrarDuracao && i.fim != null) s.add(i.fim); });
+    itens.forEach(i => { s.add(i.inicio); if (i.mostrarDuracao && i.fim != null) s.add(i.fim); i.repeticoes?.forEach(r => s.add(r.inicio)); });
     return [...s].sort((a, b) => a - b);
   }, [itens]);
   const linhas = anos.length + 1; // a última é a linha "novo ano"
@@ -44,7 +44,10 @@ export default function Cronologia() {
   /* ---------- um item por célula ---------- */
   const celulas = useMemo(() => {
     const m = new Map<string, Item>();
-    itens.forEach(i => m.set(`${i.coluna}:${linhaDe.get(i.inicio)}`, i));
+    itens.forEach(i => {
+      m.set(`${i.coluna}:${linhaDe.get(i.inicio)}`, i);
+      i.repeticoes?.forEach(r => m.set(`${r.coluna}:${linhaDe.get(r.inicio)}`, i));
+    });
     return m;
   }, [itens, linhaDe]);
 
@@ -95,6 +98,11 @@ export default function Cronologia() {
     ramos.forEach(r => r.filhos.forEach(f => k.add(`${Math.min(r.pai.id, f.id)}-${Math.max(r.pai.id, f.id)}`)));
     return k;
   }, [ramos]);
+
+  // repetições: o mesmo item aparece de novo em outra célula (anel tracejado)
+  const copias = useMemo(() => itens.flatMap(i => (i.repeticoes ?? []).map((r, k) => ({
+    item: i, k, x: r.coluna * CELL + CELL / 2, y: topo[linhaDe.get(r.inicio) ?? 0] + CELL * 0.42,
+  }))), [itens, linhaDe, topo]);
 
   const barras = useMemo(() => itens
     .filter(i => i.mostrarDuracao && i.fim != null && (linhaDe.get(i.fim) ?? 0) > (linhaDe.get(i.inicio) ?? 0))
@@ -214,7 +222,7 @@ export default function Cronologia() {
   }, []);
 
   const ocupada = useCallback((coluna: number, ano: number, ignorar?: number) =>
-    itens.some(i => i.coluna === coluna && i.inicio === ano && i.id !== ignorar), [itens]);
+    itens.some(i => (i.coluna === coluna && i.inicio === ano && i.id !== ignorar) || i.repeticoes?.some(r => r.coluna === coluna && r.inicio === ano)), [itens]);
 
   /* ---------- medidas ---------- */
   const largura = colunas * CELL;
@@ -287,6 +295,24 @@ export default function Cronologia() {
                 );
               })}
 
+              {copias.map(c => {
+                const po = pos.get(c.item.id);
+                if (!po) return null;
+                const liga = hover === c.item.id;
+                const abaixo = c.y > po.cy + 2;
+                const mesma = Math.abs(c.y - po.cy) <= 2;
+                const y0 = abaixo ? po.cy + NO / 2 + 36 : po.cy - NO / 2;
+                const y1 = abaixo ? c.y - NO / 2 - 6 : c.y + NO / 2 + 36;
+                const d = mesma
+                  ? `M ${po.cx} ${po.cy - NO / 2} C ${po.cx} ${po.cy - NO / 2 - 54}, ${c.x} ${po.cy - NO / 2 - 54}, ${c.x} ${po.cy - NO / 2}`
+                  : `M ${po.cx} ${y0} C ${po.cx} ${(y0 + y1) / 2}, ${c.x} ${(y0 + y1) / 2}, ${c.x} ${y1}`;
+                return (
+                  <motion.path key={`cc${c.item.id}-${c.k}-${liga}`} d={d} fill="none" stroke={cor(c.item.id)} strokeLinecap="round" strokeWidth={liga ? 2 : 1.25}
+                    initial={liga ? { pathLength: 0, opacity: 0 } : false}
+                    animate={{ pathLength: 1, opacity: hover == null ? 0.55 : liga ? 1 : 0.07 }} transition={{ duration: 0.5 }} />
+                );
+              })}
+
               {ramos.map(rm => {
                 const pp = pos.get(rm.pai.id);
                 if (!pp) return null;
@@ -334,6 +360,12 @@ export default function Cronologia() {
               );
             })}
 
+            {copias.map(c => (
+              <No key={`rp${c.item.id}-${c.k}`} item={c.item} x={c.x} y={c.y} cor={cor(c.item.id)} fantasma
+                apagado={hover != null && hover !== c.item.id && !relacionados.has(c.item.id)} destaque={hover === c.item.id}
+                onEnter={() => entrar(c.item.id)} onLeave={sair} onClick={() => setEditor({ item: c.item })} />
+            ))}
+
             {ramos.map(rm => (
               <No key={`cp${rm.pai.id}-${rm.linha}`} item={rm.pai} x={rm.x} y={rm.y} cor={cor(rm.pai.id)} fantasma
                 apagado={hover != null && hover !== rm.pai.id && !relacionados.has(rm.pai.id)} destaque={hover === rm.pai.id}
@@ -372,6 +404,7 @@ export default function Cronologia() {
         {editor && (
           <FormItem key={editor.item?.id ?? 'novo'} item={editor.item} preset={editor.preset} itens={itens} ocupada={ocupada}
             onSalvar={(v, id) => { salvarItem(v, id); setEditor(null); }}
+            onRepetir={(id, coluna, inicio) => { adicionarRepeticao(id, coluna, inicio); setEditor(null); }}
             onExcluir={id => { excluirItem(id); setEditor(null); }}
             onFechar={() => setEditor(null)} />
         )}

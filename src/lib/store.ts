@@ -46,9 +46,13 @@ export function useCronologia() {
     setDados(d => ({ ...d, itens: d.itens.filter(i => i.id !== id).map(i => ({ ...i, links: i.links.filter(l => l !== id) })) }));
   }, []);
 
+  const adicionarRepeticao = useCallback((id: number, coluna: number, inicio: number) => {
+    setDados(d => ({ ...d, itens: d.itens.map(i => i.id === id ? { ...i, repeticoes: [...(i.repeticoes ?? []), { coluna, inicio }] } : i) }));
+  }, []);
+
   const adicionarColuna = useCallback(() => setDados(d => ({ ...d, colunas: d.colunas + 1 })), []);
 
   const restaurarExemplo = useCallback(() => setDados(exemplo()), []);
 
-  return { dados, salvarItem, excluirItem, adicionarColuna, restaurarExemplo };
+  return { dados, salvarItem, excluirItem, adicionarRepeticao, adicionarColuna, restaurarExemplo };
 }

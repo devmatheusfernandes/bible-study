@@ -33,7 +33,13 @@
    "ref": "Gênesis 2:1–3; Hebreus 4:4–6",
    "inicio": -4035,
    "links": [],
-   "coluna": 6
+   "coluna": 6,
+   "repeticoes": [
+    {
+     "coluna": 6,
+     "inicio": -4026
+    }
+   ]
   },
   {
    "id": 5,

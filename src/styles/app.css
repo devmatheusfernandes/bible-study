@@ -109,3 +109,9 @@ button { cursor: pointer; }
 @media (max-width: 560px) { .duas { grid-template-columns: 1fr; } }
 
 .celula.ramo { pointer-events: none; border-bottom: 1px dashed var(--linha); }
+
+.abas { display: flex; gap: 4px; margin: 6px 22px 0; padding: 3px; background: #f3f4f8; border-radius: 10px; }
+.abas button { flex: 1; border: 0; background: transparent; padding: 7px; border-radius: 8px; font-size: 0.8rem; font-weight: 500; color: var(--suave); }
+.abas button.on { background: #fff; color: var(--texto); box-shadow: 0 1px 3px rgba(20, 24, 40, .12); }
+.sugestoes li button.marcado { background: #eef2ff; color: #3b5bdb; }
+.dica { margin: 2px 0 0; color: var(--suave); font-size: 0.74rem; }

@@ -15,10 +15,14 @@ const paraAno = (n: string, era: Era): number | null => {
   return era === 'AEC' ? -v : v;
 };
 
-export function FormItem({ item, preset, itens, ocupada, onSalvar, onExcluir, onFechar }: {
+export function FormItem({ item, preset, itens, ocupada, onSalvar, onRepetir, onExcluir, onFechar }: {
   item?: Item; preset?: Preset; itens: Item[]; ocupada: (coluna: number, ano: number, ignorar?: number) => boolean;
-  onSalvar: (v: NovoItem, id?: number) => void; onExcluir: (id: number) => void; onFechar: () => void;
+  onSalvar: (v: NovoItem, id?: number) => void; onRepetir: (id: number, coluna: number, inicio: number) => void;
+  onExcluir: (id: number) => void; onFechar: () => void;
 }) {
+  const [modo, setModo] = useState<'novo' | 'repetir'>('novo');
+  const [escolhido, setEscolhido] = useState<number | null>(null);
+  const [reps, setReps] = useState(item?.repeticoes ?? []);
   const base = item ?? { ...preset };
   const [nome, setNome] = useState(item?.nome ?? '');
   const [ref, setRef] = useState(item?.ref ?? '');
@@ -56,16 +60,21 @@ export function FormItem({ item, preset, itens, ocupada, onSalvar, onExcluir, on
 
   const porId = useMemo(() => new Map(itens.map(i => [i.id, i])), [itens]);
 
+  const repetir = modo === 'repetir' && !item;
   const salvar = (e: React.FormEvent) => {
     e.preventDefault();
     setTentou(true);
+    if (repetir) {
+      if (escolhido != null && inicio != null && !ocupada(coluna, inicio)) onRepetir(escolhido, coluna, inicio);
+      return;
+    }
     if (!ok || inicio == null) return;
     onSalvar({
       nome: nome.trim().replace(/\s+/g, ' '),
       ref: ref.trim() || undefined,
       inicio, fim: fim ?? undefined,
       mostrarDuracao: fim != null && duracao ? true : undefined,
-      links, imagem, coluna,
+      links, imagem, coluna, repeticoes: reps.length ? reps : undefined,
     }, item?.id);
   };
 
@@ -81,7 +90,39 @@ export function FormItem({ item, preset, itens, ocupada, onSalvar, onExcluir, on
           <button type="button" className="fechar" onClick={onFechar} aria-label="Fechar">×</button>
         </div>
 
-        <div className="modal-corpo">
+        {!item && itens.length > 0 && (
+          <div className="abas">
+            <button type="button" className={modo === 'novo' ? 'on' : ''} onClick={() => setModo('novo')}>Novo item</button>
+            <button type="button" className={modo === 'repetir' ? 'on' : ''} onClick={() => setModo('repetir')}>Repetir existente</button>
+          </div>
+        )}
+
+        {repetir ? (
+          <div className="modal-corpo" key="repetir">
+            <div className="campo">
+              <span>Qual item repetir aqui? <b>*</b></span>
+              <input autoFocus value={busca} onChange={e => { setBusca(e.target.value); setEscolhido(null); }} placeholder="Buscar item…" />
+              <ul className="sugestoes">
+                {itens.filter(i => !busca.trim() || i.nome.toLowerCase().includes(busca.trim().toLowerCase())).slice(0, 8).map(s => (
+                  <li key={s.id}><button type="button" className={escolhido === s.id ? 'marcado' : ''} onClick={() => setEscolhido(s.id)}>
+                    <span>{s.nome}</span><small>{fmtAno(s.inicio)}</small>
+                  </button></li>
+                ))}
+              </ul>
+              {tentou && escolhido == null && <p className="erro">Escolha um item.</p>}
+            </div>
+            <div className="campo">
+              <span>Ano desta linha <b>*</b></span>
+              <div className="ano-campo">
+                <input inputMode="numeric" value={iniN} onChange={e => setIniN(e.target.value.replace(/\D/g, '').slice(0, 5))} placeholder="Ano" />
+                <Era valor={iniEra} onChange={setIniEra} />
+              </div>
+              {tentou && erros.inicio && <p className="erro">{erros.inicio}</p>}
+              <p className="dica">A cópia aparece com anel tracejado e uma curva até o item original.</p>
+            </div>
+          </div>
+        ) : (
+        <div className="modal-corpo" key="novo">
           <div className="linha-img">
             <button type="button" className="img-escolher" onClick={() => arq.current?.click()} aria-label="Escolher imagem">
               {imagem ? <img src={imagem} alt="" /> : <span>＋<br />ícone</span>}
@@ -157,13 +198,27 @@ export function FormItem({ item, preset, itens, ocupada, onSalvar, onExcluir, on
               </ul>
             )}
           </div>
+
+          {item && reps.length > 0 && (
+            <div className="campo">
+              <span>Repetições <i>(cópias deste item na tabela)</i></span>
+              <div className="chips">
+                {reps.map((r, k) => (
+                  <button key={k} type="button" className="chip" onClick={() => setReps(l => l.filter((_, j) => j !== k))}>
+                    {fmtAno(r.inicio)} · coluna {r.coluna + 1} <b>×</b>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
+        )}
 
         <div className="modal-pe">
           {item && <button type="button" className="btn perigo" onClick={() => { if (confirm(`Excluir "${item.nome}"?`)) onExcluir(item.id); }}>Excluir</button>}
           <span style={{ flex: 1 }} />
           <button type="button" className="btn ghost" onClick={onFechar}>Cancelar</button>
-          <motion.button type="submit" className="btn" whileTap={{ scale: 0.96 }}>{item ? 'Salvar' : 'Adicionar'}</motion.button>
+          <motion.button type="submit" className="btn" whileTap={{ scale: 0.96 }}>{item ? 'Salvar' : repetir ? 'Repetir aqui' : 'Adicionar'}</motion.button>
         </div>
       </motion.form>
     </motion.div>
