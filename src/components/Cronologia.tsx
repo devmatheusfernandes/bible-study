@@ -6,19 +6,60 @@ import type { Item } from '../lib/tipos';
 import { coresPorGrupo, fmtAno } from '../lib/util';
 import { FormItem, type Preset } from './FormItem';
 
-const CELL = 128; // todas as células são quadradas
-const AXIS = 96;
-const NO = 72; // tamanho do item (quadrado arredondado)
-const SALTO = 124; // distância dos itens trazidos para perto no hover
-const ABERTURA = 100; // espaço lateral entre itens trazidos para perto
+/* medidas: no desktop são fixas; no celular encolhem para as colunas caberem na tela
+   (se mesmo assim não couberem, só a grade rola na horizontal e o eixo dos anos fica fixo) */
+let CELL = 128; // todas as células são quadradas
+let AXIS = 96;
+let NO = 72; // tamanho do item (quadrado arredondado)
+let SALTO = 124; // distância dos itens trazidos para perto no hover
+let ABERTURA = 100; // espaço lateral entre itens trazidos para perto
+let CY = 54; // centro do item dentro da célula
+let LBL = 36; // distância do centro do item ao fim do nome
+let ARCO = 54;
+let GAP = 40;
+let NOVA = 56;
+let FONTE = 12.5;
 const POR_LINHA = 5;
+
+function medir(vw: number, colunas: number) {
+  const movel = vw <= 700;
+  AXIS = movel ? 52 : 96;
+  NOVA = movel ? 28 : 56;
+  CELL = movel ? Math.max(40, Math.min(128, Math.floor((vw - AXIS - NOVA) / colunas))) : 128;
+  const k = CELL / 128;
+  const razao = CELL >= 128 ? 0.5625 : CELL <= 60 ? 0.54 : 0.5625 + (0.54 - 0.5625) * ((128 - CELL) / 68);
+  NO = Math.round(CELL * razao);
+  FONTE = movel ? Math.max(8.5, Math.min(12.5, 12.5 * k * 1.6)) : 12.5;
+  const H = movel ? Math.round(FONTE * 2.1) : 16; // altura do nome (até 2 linhas no celular)
+  CY = Math.max(NO / 2 + 2, Math.round((CELL - NO - 4 - H) / 2 + NO / 2));
+  LBL = movel ? H + 8 : 36;
+  ARCO = Math.round(54 * Math.max(0.5, k));
+  GAP = movel ? 8 : 40;
+  SALTO = Math.round(124 * Math.max(0.55, k));
+  ABERTURA = Math.max(NO + 6, Math.round(100 * Math.max(0.55, k)));
+}
 
 type Pos = { cx: number; cy: number };
 type Sel = { col: number; r0: number; r1: number };
 type Editor = { item?: Item; preset?: Preset } | null;
 
+type Cron = ReturnType<typeof useCronologia>;
+
 export default function Cronologia() {
-  const { dados, salvarItem, excluirItem, adicionarRepeticao, adicionarColuna, restaurarExemplo } = useCronologia();
+  const cron = useCronologia();
+  const [vw, setVw] = useState(() => window.innerWidth);
+  useEffect(() => {
+    const f = () => setVw(window.innerWidth);
+    window.addEventListener('resize', f);
+    return () => window.removeEventListener('resize', f);
+  }, []);
+  medir(vw, cron.dados.colunas);
+  // as medidas mudam: recomeça o desenho com os novos tamanhos
+  return <Interno key={`${CELL}-${AXIS}`} cron={cron} />;
+}
+
+function Interno({ cron }: { cron: Cron }) {
+  const { dados, salvarItem, excluirItem, adicionarRepeticao, adicionarColuna, restaurarExemplo } = cron;
   const { colunas, itens } = dados;
 
   const scroller = useRef<HTMLDivElement>(null);
@@ -74,7 +115,7 @@ export default function Cronologia() {
     const ramos = brutos.map(b => ({
       ...b,
       x: b.filhos.reduce((t, f) => t + f.coluna * CELL + CELL / 2, 0) / b.filhos.length,
-      y: topo[b.linha] - CELL + CELL * 0.42,
+      y: topo[b.linha] - CELL + CY,
     }));
     // cópias da mesma linha extra não podem ficar uma em cima da outra
     const porRamoLinha = new Map<number, typeof ramos>();
@@ -82,7 +123,7 @@ export default function Cronologia() {
     porRamoLinha.forEach(lista => {
       lista.sort((a, b) => a.x - b.x);
       const antes = lista.reduce((t, r) => t + r.x, 0);
-      lista.forEach((r, k) => { if (k) r.x = Math.max(r.x, lista[k - 1].x + NO + 40); });
+      lista.forEach((r, k) => { if (k) r.x = Math.max(r.x, lista[k - 1].x + NO + GAP); });
       const desvio = (antes - lista.reduce((t, r) => t + r.x, 0)) / lista.length; // mantém o conjunto centrado sobre os filhos
       lista.forEach(r => { r.x += desvio; });
     });
@@ -91,7 +132,7 @@ export default function Cronologia() {
 
   const pos = useMemo(() => {
     const m = new Map<number, Pos>();
-    itens.forEach(i => m.set(i.id, { cx: i.coluna * CELL + CELL / 2, cy: topo[linhaDe.get(i.inicio) ?? 0] + CELL * 0.42 }));
+    itens.forEach(i => m.set(i.id, { cx: i.coluna * CELL + CELL / 2, cy: topo[linhaDe.get(i.inicio) ?? 0] + CY }));
     return m;
   }, [itens, linhaDe, topo]);
 
@@ -104,12 +145,12 @@ export default function Cronologia() {
 
   // repetições: o mesmo item aparece de novo em outra célula (anel tracejado)
   const copias = useMemo(() => itens.flatMap(i => (i.repeticoes ?? []).map((r, k) => ({
-    item: i, k, x: r.coluna * CELL + CELL / 2, y: topo[linhaDe.get(r.inicio) ?? 0] + CELL * 0.42,
+    item: i, k, x: r.coluna * CELL + CELL / 2, y: topo[linhaDe.get(r.inicio) ?? 0] + CY,
   }))), [itens, linhaDe, topo]);
 
   const barras = useMemo(() => itens
     .filter(i => i.mostrarDuracao && i.fim != null && (linhaDe.get(i.fim) ?? 0) > (linhaDe.get(i.inicio) ?? 0))
-    .map(i => ({ item: i, y1: topo[linhaDe.get(i.fim!)!] + CELL * 0.42 })), [itens, linhaDe, topo]);
+    .map(i => ({ item: i, y1: topo[linhaDe.get(i.fim!)!] + CY })), [itens, linhaDe, topo]);
 
   const pares = useMemo(() => {
     const out: [number, number][] = [];
@@ -233,7 +274,7 @@ export default function Cronologia() {
   const faixa = sel ? { a: Math.min(sel.r0, sel.r1), b: Math.max(sel.r0, sel.r1) } : null;
 
   return (
-    <div className="app">
+    <div className="app" style={{ ["--fonte" as string]: `${FONTE}px`, ["--eixo" as string]: `${AXIS}px`, ["--nova" as string]: `${NOVA}px` }}>
       <div className="rolagem" ref={scroller}>
         <div className="corpo" style={{ height: altura }}>
           {/* eixo dos anos */}
@@ -288,9 +329,9 @@ export default function Cronologia() {
                 // linhas diferentes: sai de baixo do nome do item de cima e chega no topo do de baixo
                 const [de, para] = pa.cy <= pb.cy ? [pa, pb] : [pb, pa];
                 const d = para.cy - de.cy < 2
-                  ? `M ${pa.cx} ${pa.cy} C ${pa.cx} ${pa.cy - 54}, ${pb.cx} ${pb.cy - 54}, ${pb.cx} ${pb.cy}`
+                  ? `M ${pa.cx} ${pa.cy} C ${pa.cx} ${pa.cy - ARCO}, ${pb.cx} ${pb.cy - ARCO}, ${pb.cx} ${pb.cy}`
                   : (() => {
-                    const y0 = de.cy + NO / 2 + 36, y1 = para.cy - NO / 2 - 4, m = (y0 + y1) / 2;
+                    const y0 = de.cy + NO / 2 + LBL, y1 = para.cy - NO / 2 - 4, m = (y0 + y1) / 2;
                     return `M ${de.cx} ${y0} C ${de.cx} ${m}, ${para.cx} ${m}, ${para.cx} ${y1}`;
                   })();
                 return (
@@ -308,10 +349,10 @@ export default function Cronologia() {
                 const liga = hover === c.item.id;
                 const abaixo = c.y > po.cy + 2;
                 const mesma = Math.abs(c.y - po.cy) <= 2;
-                const y0 = abaixo ? po.cy + NO / 2 + 36 : po.cy - NO / 2;
-                const y1 = abaixo ? c.y - NO / 2 - 6 : c.y + NO / 2 + 36;
+                const y0 = abaixo ? po.cy + NO / 2 + LBL : po.cy - NO / 2;
+                const y1 = abaixo ? c.y - NO / 2 - 6 : c.y + NO / 2 + LBL;
                 const d = mesma
-                  ? `M ${po.cx} ${po.cy - NO / 2} C ${po.cx} ${po.cy - NO / 2 - 54}, ${c.x} ${po.cy - NO / 2 - 54}, ${c.x} ${po.cy - NO / 2}`
+                  ? `M ${po.cx} ${po.cy - NO / 2} C ${po.cx} ${po.cy - NO / 2 - ARCO}, ${c.x} ${po.cy - NO / 2 - ARCO}, ${c.x} ${po.cy - NO / 2}`
                   : `M ${po.cx} ${y0} C ${po.cx} ${(y0 + y1) / 2}, ${c.x} ${(y0 + y1) / 2}, ${c.x} ${y1}`;
                 return (
                   <motion.path key={`cc${c.item.id}-${c.k}-${liga}`} d={d} fill="none" stroke={cor(c.item.id)} strokeLinecap="round" strokeWidth={liga ? 2 : 1.25}
@@ -329,7 +370,7 @@ export default function Cronologia() {
                 const liga = hover === rm.pai.id;
                 return [
                   <motion.path key={`ro${rm.pai.id}-${rm.linha}-${liga}`} fill="none" stroke={c} strokeLinecap="round" strokeWidth={liga ? 2 : 1.25}
-                    d={curva(pp.cx, pp.cy + NO / 2 + 36, rm.x, rm.y - NO / 2 - 6)}
+                    d={curva(pp.cx, pp.cy + NO / 2 + LBL, rm.x, rm.y - NO / 2 - 6)}
                     initial={liga ? { pathLength: 0, opacity: 0 } : false} animate={{ pathLength: 1, opacity: op(liga) }} transition={{ duration: 0.5 }} />,
                   ...rm.filhos.map(f => {
                     const pf = pos.get(f.id);
@@ -337,7 +378,7 @@ export default function Cronologia() {
                     const ativa = liga || hover === f.id;
                     return (
                       <motion.path key={`rf${rm.pai.id}-${f.id}-${ativa}`} fill="none" stroke={c} strokeLinecap="round" strokeWidth={ativa ? 2 : 1.25}
-                        d={curva(rm.x, rm.y + NO / 2 + 36, pf.cx, pf.cy - NO / 2 - 4)}
+                        d={curva(rm.x, rm.y + NO / 2 + LBL, pf.cx, pf.cy - NO / 2 - 4)}
                         initial={ativa ? { pathLength: 0, opacity: 0 } : false} animate={{ pathLength: 1, opacity: op(ativa) }} transition={{ duration: 0.5 }} />
                     );
                   }),
@@ -425,7 +466,7 @@ function No({ item, x, y, cor, apagado, destaque, fantasma, acima, sub, onEnter,
   item: Item; x: number; y: number; cor: string; apagado?: boolean; destaque?: boolean; fantasma?: boolean; acima?: boolean; sub?: string;
   onEnter: () => void; onLeave: () => void; onClick: () => void;
 }) {
-  const style = { left: x, top: y, width: NO, height: NO, marginLeft: -NO / 2, marginTop: -NO / 2 };
+  const style = { left: x, top: y, width: NO, height: NO, marginLeft: -NO / 2, marginTop: -NO / 2, ['--larg' as string]: `${Math.max(CELL - 4, NO)}px` };
   return (
     <motion.div className={`no${fantasma ? ' no-fantasma' : ''}`} style={style}
       initial={fantasma ? false : { scale: 0, opacity: 0 }}

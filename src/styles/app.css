@@ -42,15 +42,15 @@ button { cursor: pointer; }
 .no-disco { width: 100%; height: 100%; border-radius: var(--r); border: 2px solid; overflow: hidden; display: grid; place-items: center; background: #fff; }
 .no-disco img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .no-disco span { color: #fff; font-weight: 600; font-size: 1.4rem; }
-.no-nome { text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-weight: 500; font-size: 0.78rem; text-align: center; pointer-events: none; }
+.no-nome { width: var(--larg); white-space: normal; line-height: 1.12; font-size: var(--fonte, 12.5px); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-weight: 500; text-align: center; pointer-events: none; }
 .no-nome.acima { top: auto; bottom: calc(100% + 10px); }
-.no-nome small { display: block; font-size: 0.66rem; color: var(--suave); font-weight: 500; }
+.no-nome small { display: block; font-size: 0.85em; color: var(--suave); font-weight: 500; }
 .fantasma { position: absolute; left: 0; top: 0; z-index: 25; }
 .no-fantasma::before { content: ''; position: absolute; inset: -6px; border: 1.5px dashed #aeb4c2; border-radius: 34%; background: #fff; pointer-events: none; z-index: -1; }
 .no-fantasma .no-nome { background: #fff; border: 1px solid var(--linha); padding: 2px 8px; border-radius: 8px; }
 
 
-.nova-coluna { flex: none; width: 56px; border: 0; border-left: 1px solid var(--linha); background: transparent; color: #c2c7d3; font-size: 1.4rem; font-weight: 300; transition: background .15s, color .15s; }
+.nova-coluna { flex: none; width: var(--nova, 56px); border: 0; border-left: 1px solid var(--linha); background: transparent; color: #c2c7d3; font-size: 1.4rem; font-weight: 300; transition: background .15s, color .15s; }
 .nova-coluna:hover { background: #fafafc; color: var(--acento); }
 .restaurar { position: fixed; right: 14px; bottom: 12px; z-index: 40; border: 0; background: rgba(255, 255, 255, .9); color: #aab0bf; font-size: 0.72rem; padding: 6px 10px; border-radius: 8px; }
 .restaurar:hover { color: var(--texto); background: #f4f5f8; }
@@ -115,3 +115,15 @@ button { cursor: pointer; }
 .abas button.on { background: #fff; color: var(--texto); box-shadow: 0 1px 3px rgba(20, 24, 40, .12); }
 .sugestoes li button.marcado { background: #eef2ff; color: #3b5bdb; }
 .dica { margin: 2px 0 0; color: var(--suave); font-size: 0.74rem; }
+
+@media (max-width: 700px) {
+  .ano strong { font-size: 0.82rem; }
+  .ano span { font-size: 0.56rem; margin-top: 2px; letter-spacing: 0.06em; }
+  .ano.novo span { font-size: 0.55rem; text-align: center; }
+  .mais { width: 24px; height: 24px; font-size: 1.05rem; }
+  .no-disco span { font-size: 1rem; }
+  .no-disco { border-width: 1.5px; }
+  .no-fantasma::before { inset: -3px; }
+  .no-fantasma .no-nome { padding: 0 3px; border-radius: 5px; }
+  .restaurar { font-size: 0.64rem; padding: 4px 8px; }
+}
