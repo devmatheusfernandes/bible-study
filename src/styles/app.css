@@ -107,3 +107,5 @@ button { cursor: pointer; }
 .sugestoes .nada { padding: 7px 9px; color: var(--suave); font-size: 0.8rem; }
 
 @media (max-width: 560px) { .duas { grid-template-columns: 1fr; } }
+
+.celula.ramo { pointer-events: none; border-bottom: 1px dashed var(--linha); }

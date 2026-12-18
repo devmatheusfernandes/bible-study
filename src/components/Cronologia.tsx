@@ -4,12 +4,14 @@ import '../styles/app.css';
 import { useCronologia } from '../lib/store';
 import type { Item } from '../lib/tipos';
 import { coresPorGrupo, fmtAno } from '../lib/util';
-import { arvoreDeFoco, type Fantasma } from '../lib/foco';
 import { FormItem, type Preset } from './FormItem';
 
 const CELL = 128; // todas as células são quadradas
 const AXIS = 96;
 const NO = 72; // tamanho do item (quadrado arredondado)
+const SALTO = 124; // distância dos itens trazidos para perto no hover
+const ABERTURA = 100; // espaço lateral entre itens trazidos para perto
+const POR_LINHA = 5;
 
 type Pos = { cx: number; cy: number };
 type Sel = { col: number; r0: number; r1: number };
@@ -23,7 +25,7 @@ export default function Cronologia() {
   const area = useRef<HTMLDivElement>(null);
   const [editor, setEditor] = useState<Editor>(null);
   const [hover, setHover] = useState<number | null>(null);
-  const [fantasmas, setFantasmas] = useState<Fantasma[]>([]);
+  const [fantasmas, setFantasmas] = useState<{ id: number; x: number; y: number }[]>([]);
   const [sel, setSel] = useState<Sel | null>(null);
   const saida = useRef(0);
 
@@ -46,15 +48,57 @@ export default function Cronologia() {
     return m;
   }, [itens, linhaDe]);
 
+  /* ---------- ramos: quando um item tem vários filhos numa linha à frente, ele se repete (anel tracejado)
+     numa linha extra logo acima deles, e os filhos saem dessa cópia em árvore ---------- */
+  const { topo, ramos } = useMemo(() => {
+    const linhaItem = (i: Item) => linhaDe.get(i.inicio) ?? 0;
+    const porLinha = new Map<number, number>();
+    itens.forEach(i => porLinha.set(linhaItem(i), (porLinha.get(linhaItem(i)) ?? 0) + 1));
+    const brutos: { pai: Item; filhos: Item[]; linha: number }[] = [];
+    itens.forEach(p => {
+      const grupos = new Map<number, Item[]>();
+      p.links.map(l => porId.get(l)).filter((o): o is Item => !!o && linhaItem(o) > linhaItem(p))
+        .forEach(o => grupos.set(linhaItem(o), [...(grupos.get(linhaItem(o)) ?? []), o]));
+      grupos.forEach((fs, linha) => {
+        const colado = linha === linhaItem(p) + 1 && porLinha.get(linhaItem(p)) === 1; // já está logo acima, sozinho
+        if (fs.length >= 2 && !colado) brutos.push({ pai: p, filhos: fs, linha });
+      });
+    });
+    const comRamo = new Set(brutos.map(b => b.linha));
+    const topo: number[] = [];
+    let y = 0;
+    for (let r = 0; r <= anos.length; r++) { if (comRamo.has(r)) y += CELL; topo.push(y); y += CELL; }
+    const ramos = brutos.map(b => ({
+      ...b,
+      x: b.filhos.reduce((t, f) => t + f.coluna * CELL + CELL / 2, 0) / b.filhos.length,
+      y: topo[b.linha] - CELL + CELL * 0.42,
+    }));
+    // cópias da mesma linha extra não podem ficar uma em cima da outra
+    const porRamoLinha = new Map<number, typeof ramos>();
+    ramos.forEach(r => porRamoLinha.set(r.linha, [...(porRamoLinha.get(r.linha) ?? []), r]));
+    porRamoLinha.forEach(lista => {
+      lista.sort((a, b) => a.x - b.x);
+      lista.forEach((r, k) => { if (k) r.x = Math.max(r.x, lista[k - 1].x + NO + 40); });
+    });
+    return { topo, ramos };
+  }, [itens, linhaDe, porId, anos.length]);
+
   const pos = useMemo(() => {
     const m = new Map<number, Pos>();
-    itens.forEach(i => m.set(i.id, { cx: i.coluna * CELL + CELL / 2, cy: (linhaDe.get(i.inicio) ?? 0) * CELL + CELL * 0.42 }));
+    itens.forEach(i => m.set(i.id, { cx: i.coluna * CELL + CELL / 2, cy: topo[linhaDe.get(i.inicio) ?? 0] + CELL * 0.42 }));
     return m;
-  }, [itens, linhaDe]);
+  }, [itens, linhaDe, topo]);
+
+  // pares de itens cuja ligação passa pela cópia (ramo), e não direto
+  const cobertos = useMemo(() => {
+    const k = new Set<string>();
+    ramos.forEach(r => r.filhos.forEach(f => k.add(`${Math.min(r.pai.id, f.id)}-${Math.max(r.pai.id, f.id)}`)));
+    return k;
+  }, [ramos]);
 
   const barras = useMemo(() => itens
     .filter(i => i.mostrarDuracao && i.fim != null && (linhaDe.get(i.fim) ?? 0) > (linhaDe.get(i.inicio) ?? 0))
-    .map(i => ({ item: i, y1: linhaDe.get(i.fim!)! * CELL + CELL * 0.42 })), [itens, linhaDe]);
+    .map(i => ({ item: i, y1: topo[linhaDe.get(i.fim!)!] + CELL * 0.42 })), [itens, linhaDe, topo]);
 
   const pares = useMemo(() => {
     const out: [number, number][] = [];
@@ -69,14 +113,26 @@ export default function Cronologia() {
   }), [colunas, itens, pos]);
 
   /* ---------- hover ---------- */
-  const relacionados = useMemo(() => new Set<number>(hover != null ? [...(porId.get(hover)?.links ?? []), ...fantasmas.map(f => f.id)] : []), [hover, porId, fantasmas]);
+  const relacionados = useMemo(() => new Set(hover != null ? porId.get(hover)?.links ?? [] : []), [hover, porId]);
 
   const entrar = useCallback((id: number) => {
     window.clearTimeout(saida.current);
     setHover(id);
-    const x = porId.get(id), px = pos.get(id);
-    if (!x || !px) return;
-    setFantasmas(arvoreDeFoco(x, porId, px, NO / 2 + 8, colunas * CELL - NO / 2 - 8));
+    const sc = scroller.current, x = porId.get(id), px = pos.get(id);
+    if (!sc || !x || !px) return;
+    const v = { t: sc.scrollTop, b: sc.scrollTop + sc.clientHeight, l: sc.scrollLeft, r: sc.scrollLeft + sc.clientWidth - AXIS };
+    const fora = x.links.map(l => porId.get(l)).filter((o): o is Item => !!o && pos.has(o.id)).filter(o => {
+      const p = pos.get(o.id)!;
+      return p.cy < v.t + 20 || p.cy > v.b - 20 || p.cx < v.l + 20 || p.cx > v.r - 20;
+    });
+    const acima = fora.filter(o => o.inicio < x.inicio).sort((a, b) => b.inicio - a.inicio);
+    const abaixo = fora.filter(o => o.inicio >= x.inicio).sort((a, b) => a.inicio - b.inicio);
+    const espalhar = (lista: Item[], dir: 1 | -1) => lista.map((o, k) => {
+      const linha = Math.floor(k / POR_LINHA), idx = k % POR_LINHA, n = Math.min(POR_LINHA, lista.length - linha * POR_LINHA);
+      const gx = px.cx + (idx - (n - 1) / 2) * ABERTURA;
+      return { id: o.id, x: Math.max(NO / 2 + 8, Math.min(colunas * CELL - NO / 2 - 8, gx)), y: px.cy + dir * (linha + 1) * SALTO };
+    });
+    setFantasmas([...espalhar(acima, -1), ...espalhar(abaixo, 1)]);
   }, [pos, porId, colunas]);
 
   const sair = useCallback(() => {
@@ -107,7 +163,9 @@ export default function Cronologia() {
 
     const linhaNoPonto = (y: number) => {
       const r = area.current!.getBoundingClientRect();
-      let k = Math.max(0, Math.min(anos.length - 1, Math.floor((y - r.top) / CELL)));
+      const yy = y - r.top;
+      let k = Math.max(0, Math.min(anos.length - 1, topo.findIndex(t => yy < t + CELL)));
+      if (k < 0 || Number.isNaN(k)) k = anos.length - 1;
       // não atravessa células já ocupadas
       if (k > row) for (let j = row + 1; j <= k; j++) if (celulas.has(`${col}:${j}`)) { k = j - 1; break; }
       if (k < row) for (let j = row - 1; j >= k; j--) if (celulas.has(`${col}:${j}`)) { k = j + 1; break; }
@@ -160,7 +218,7 @@ export default function Cronologia() {
 
   /* ---------- medidas ---------- */
   const largura = colunas * CELL;
-  const altura = linhas * CELL;
+  const altura = topo[anos.length] + CELL;
   const faixa = sel ? { a: Math.min(sel.r0, sel.r1), b: Math.max(sel.r0, sel.r1) } : null;
 
   return (
@@ -170,11 +228,11 @@ export default function Cronologia() {
           {/* eixo dos anos */}
           <div className="eixo" style={{ width: AXIS, height: altura }}>
             {anos.map((a, k) => (
-              <div key={a} className="ano" style={{ top: k * CELL, height: CELL }}>
+              <div key={a} className="ano" style={{ top: topo[k], height: CELL }}>
                 <strong>{Math.abs(a)}</strong><span>{a < 0 ? 'AEC' : 'EC'}</span>
               </div>
             ))}
-            <div className="ano novo" style={{ top: anos.length * CELL, height: CELL }}><span>novo ano</span></div>
+            <div className="ano novo" style={{ top: topo[anos.length], height: CELL }}><span>novo ano</span></div>
           </div>
 
           <div className="grade" ref={area} style={{ width: largura, height: altura }}>
@@ -184,12 +242,17 @@ export default function Cronologia() {
               const dentro = faixa && sel!.col === c && r >= faixa.a && r <= faixa.b;
               return (
                 <div key={`${r}-${c}`} className={`celula${dentro ? ' sel' : ''}${r === anos.length ? ' nova' : ''}`}
-                  style={{ left: c * CELL, top: r * CELL, width: CELL, height: CELL }}
+                  style={{ left: c * CELL, top: topo[r], width: CELL, height: CELL }}
                   onPointerDown={ocupado ? undefined : e => aoPressionar(e, c, r)}>
                   {!ocupado && <button data-add className="mais" tabIndex={-1} aria-label="Adicionar item">+</button>}
                 </div>
               );
             }))}
+
+            {/* linhas extras dos ramos: só estrutura, sem "+" */}
+            {[...new Set(ramos.map(r => r.linha))].map(l => Array.from({ length: colunas }, (_, c) => (
+              <div key={`rm${l}-${c}`} className="celula ramo" style={{ left: c * CELL, top: topo[l] - CELL, width: CELL, height: CELL }} />
+            )))}
 
             <svg className="desenho" width={largura} height={altura}>
               {trilhas.map((d, c) => d && <path key={c} d={d} className="trilha" />)}
@@ -209,7 +272,7 @@ export default function Cronologia() {
 
               {pares.map(([a, b]) => {
                 const pa = pos.get(a), pb = pos.get(b);
-                if (!pa || !pb) return null;
+                if (!pa || !pb || cobertos.has(`${a}-${b}`)) return null;
                 const ativa = hover === a || hover === b;
                 const dy = pb.cy - pa.cy;
                 const d = Math.abs(dy) < 2
@@ -224,17 +287,37 @@ export default function Cronologia() {
                 );
               })}
 
+              {ramos.map(rm => {
+                const pp = pos.get(rm.pai.id);
+                if (!pp) return null;
+                const c = cor(rm.pai.id);
+                const curva = (x0: number, y0: number, x1: number, y1: number) => `M ${x0} ${y0} C ${x0} ${(y0 + y1) / 2}, ${x1} ${(y0 + y1) / 2}, ${x1} ${y1}`;
+                const op = (ativa: boolean) => (hover == null ? 0.55 : ativa ? 1 : 0.07);
+                const liga = hover === rm.pai.id;
+                return [
+                  <motion.path key={`ro${rm.pai.id}-${rm.linha}-${liga}`} fill="none" stroke={c} strokeLinecap="round" strokeWidth={liga ? 2 : 1.25}
+                    d={curva(pp.cx, pp.cy + NO / 2 + 36, rm.x, rm.y - NO / 2 - 6)}
+                    initial={liga ? { pathLength: 0, opacity: 0 } : false} animate={{ pathLength: 1, opacity: op(liga) }} transition={{ duration: 0.5 }} />,
+                  ...rm.filhos.map(f => {
+                    const pf = pos.get(f.id);
+                    if (!pf) return null;
+                    const ativa = liga || hover === f.id;
+                    return (
+                      <motion.path key={`rf${rm.pai.id}-${f.id}-${ativa}`} fill="none" stroke={c} strokeLinecap="round" strokeWidth={ativa ? 2 : 1.25}
+                        d={curva(rm.x, rm.y + NO / 2 + 36, pf.cx, pf.cy - NO / 2 - 4)}
+                        initial={ativa ? { pathLength: 0, opacity: 0 } : false} animate={{ pathLength: 1, opacity: op(ativa) }} transition={{ duration: 0.5 }} />
+                    );
+                  }),
+                ];
+              })}
+
               {fantasmas.map(f => {
                 const px = hover != null ? pos.get(hover) : null;
                 if (!px) return null;
-                const pai = f.de === hover ? { x: px.cx, y: px.cy, acima: false } : fantasmas.find(g => g.id === f.de);
-                if (!pai) return null;
-                // para baixo: sai de baixo do nome do pai e chega no topo do filho; para cima: o contrário
-                const y0 = f.acima ? pai.y - NO / 2 : pai.y + NO / 2 + 36;
-                const y1 = f.acima ? f.y + NO / 2 + 6 : f.y - NO / 2 - 6;
-                const m = (y0 + y1) / 2;
+                const baixo = f.y > px.cy, d0 = baixo ? 1 : -1;
+                const y0 = px.cy + d0 * NO / 2, y1 = f.y - d0 * (NO / 2 + 6), m = (y0 + y1) / 2;
                 return (
-                  <motion.path key={`fl${f.id}`} d={`M ${pai.x} ${y0} C ${pai.x} ${m}, ${f.x} ${m}, ${f.x} ${y1}`} fill="none"
+                  <motion.path key={`fl${f.id}`} d={`M ${px.cx} ${y0} C ${px.cx} ${m}, ${f.x} ${m}, ${f.x} ${y1}`} fill="none"
                     stroke={cor(f.id)} strokeWidth={1.75} strokeLinecap="round"
                     initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: 0.45, ease: 'easeOut' }} />
                 );
@@ -251,18 +334,25 @@ export default function Cronologia() {
               );
             })}
 
+            {ramos.map(rm => (
+              <No key={`cp${rm.pai.id}-${rm.linha}`} item={rm.pai} x={rm.x} y={rm.y} cor={cor(rm.pai.id)} fantasma
+                apagado={hover != null && hover !== rm.pai.id && !relacionados.has(rm.pai.id)} destaque={hover === rm.pai.id}
+                onEnter={() => entrar(rm.pai.id)} onLeave={sair} onClick={() => setEditor({ item: rm.pai })} />
+            ))}
+
             {/* itens que estão fora da tela vêm para perto do item sob o mouse */}
             <AnimatePresence>
               {fantasmas.map(f => {
                 const it = porId.get(f.id), px = hover != null ? pos.get(hover) : null;
                 if (!it || !px) return null;
+                const antes = it.inicio < (porId.get(hover!)?.inicio ?? 0);
                 return (
                   <motion.div key={`f${f.id}`} className="fantasma"
                     initial={{ x: px.cx, y: px.cy, scale: 0.3, opacity: 0 }}
                     animate={{ x: f.x, y: f.y, scale: 1, opacity: 1 }}
                     exit={{ x: px.cx, y: px.cy, scale: 0.3, opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 230, damping: 22 }}>
-                    <No item={it} x={0} y={0} cor={cor(f.id)} fantasma acima={f.acima} sub={fmtAno(it.inicio)}
+                    <No item={it} x={0} y={0} cor={cor(f.id)} fantasma acima={antes} sub={`${antes ? '↑' : '↓'} ${fmtAno(it.inicio)}`}
                       onEnter={() => window.clearTimeout(saida.current)} onLeave={sair} onClick={() => irPara(f.id)} />
                   </motion.div>
                 );
