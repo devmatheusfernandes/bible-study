@@ -81,7 +81,10 @@ export default function Cronologia() {
     ramos.forEach(r => porRamoLinha.set(r.linha, [...(porRamoLinha.get(r.linha) ?? []), r]));
     porRamoLinha.forEach(lista => {
       lista.sort((a, b) => a.x - b.x);
+      const antes = lista.reduce((t, r) => t + r.x, 0);
       lista.forEach((r, k) => { if (k) r.x = Math.max(r.x, lista[k - 1].x + NO + 40); });
+      const desvio = (antes - lista.reduce((t, r) => t + r.x, 0)) / lista.length; // mantém o conjunto centrado sobre os filhos
+      lista.forEach(r => { r.x += desvio; });
     });
     return { topo, ramos };
   }, [itens, linhaDe, porId, anos.length]);
