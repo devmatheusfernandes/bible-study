@@ -8,7 +8,8 @@ import { FormItem, type Preset } from './FormItem';
 
 /* medidas: no desktop são fixas; no celular encolhem para as colunas caberem na tela
    (se mesmo assim não couberem, só a grade rola na horizontal e o eixo dos anos fica fixo) */
-let CELL = 128; // todas as células são quadradas
+let CELL = 128; // largura da célula (no desktop são quadradas)
+let RH = 128; // altura da linha
 let AXIS = 96;
 let NO = 72; // tamanho do item (quadrado arredondado)
 let SALTO = 124; // distância dos itens trazidos para perto no hover
@@ -23,15 +24,16 @@ const POR_LINHA = 5;
 
 function medir(vw: number, colunas: number) {
   const movel = vw <= 700;
-  AXIS = movel ? 52 : 96;
-  NOVA = movel ? 28 : 56;
+  AXIS = movel ? 0 : 96; // no celular os anos ficam sobre a grade, sem coluna própria
+  NOVA = movel ? 20 : 56;
   CELL = movel ? Math.max(40, Math.min(128, Math.floor((vw - AXIS - NOVA) / colunas))) : 128;
+  RH = movel ? Math.round(CELL * 1.75) : 128;
   const k = CELL / 128;
-  const razao = CELL >= 128 ? 0.5625 : CELL <= 60 ? 0.54 : 0.5625 + (0.54 - 0.5625) * ((128 - CELL) / 68);
+  const razao = CELL >= 128 ? 0.5625 : CELL <= 60 ? 0.8 : 0.5625 + (0.8 - 0.5625) * ((128 - CELL) / 68);
   NO = Math.round(CELL * razao);
-  FONTE = movel ? Math.max(8.5, Math.min(12.5, 12.5 * k * 1.6)) : 12.5;
+  FONTE = movel ? 10 : 12.5;
   const H = movel ? Math.round(FONTE * 2.1) : 16; // altura do nome (até 2 linhas no celular)
-  CY = Math.max(NO / 2 + 2, Math.round((CELL - NO - 4 - H) / 2 + NO / 2));
+  CY = Math.max(NO / 2 + 2, Math.round((RH - NO - 4 - H) / 2 + NO / 2));
   LBL = movel ? H + 8 : 36;
   ARCO = Math.round(54 * Math.max(0.5, k));
   GAP = movel ? 8 : 40;
@@ -111,11 +113,11 @@ function Interno({ cron }: { cron: Cron }) {
     const comRamo = new Set(brutos.map(b => b.linha));
     const topo: number[] = [];
     let y = 0;
-    for (let r = 0; r <= anos.length; r++) { if (comRamo.has(r)) y += CELL; topo.push(y); y += CELL; }
+    for (let r = 0; r <= anos.length; r++) { if (comRamo.has(r)) y += RH; topo.push(y); y += RH; }
     const ramos = brutos.map(b => ({
       ...b,
       x: b.filhos.reduce((t, f) => t + f.coluna * CELL + CELL / 2, 0) / b.filhos.length,
-      y: topo[b.linha] - CELL + CY,
+      y: topo[b.linha] - RH + CY,
     }));
     // cópias da mesma linha extra não podem ficar uma em cima da outra
     const porRamoLinha = new Map<number, typeof ramos>();
@@ -216,7 +218,7 @@ function Interno({ cron }: { cron: Cron }) {
     const linhaNoPonto = (y: number) => {
       const r = area.current!.getBoundingClientRect();
       const yy = y - r.top;
-      let k = Math.max(0, Math.min(anos.length - 1, topo.findIndex(t => yy < t + CELL)));
+      let k = Math.max(0, Math.min(anos.length - 1, topo.findIndex(t => yy < t + RH)));
       if (k < 0 || Number.isNaN(k)) k = anos.length - 1;
       // não atravessa células já ocupadas
       if (k > row) for (let j = row + 1; j <= k; j++) if (celulas.has(`${col}:${j}`)) { k = j - 1; break; }
@@ -270,7 +272,7 @@ function Interno({ cron }: { cron: Cron }) {
 
   /* ---------- medidas ---------- */
   const largura = colunas * CELL;
-  const altura = topo[anos.length] + CELL;
+  const altura = topo[anos.length] + RH;
   const faixa = sel ? { a: Math.min(sel.r0, sel.r1), b: Math.max(sel.r0, sel.r1) } : null;
 
   return (
@@ -280,11 +282,11 @@ function Interno({ cron }: { cron: Cron }) {
           {/* eixo dos anos */}
           <div className="eixo" style={{ width: AXIS, height: altura }}>
             {anos.map((a, k) => (
-              <div key={a} className="ano" style={{ top: topo[k], height: CELL }}>
+              <div key={a} className="ano" style={{ top: topo[k], height: RH }}>
                 <strong>{Math.abs(a)}</strong><span>{a < 0 ? 'AEC' : 'EC'}</span>
               </div>
             ))}
-            <div className="ano novo" style={{ top: topo[anos.length], height: CELL }}><span>novo ano</span></div>
+            <div className="ano novo" style={{ top: topo[anos.length], height: RH }}><span>novo ano</span></div>
           </div>
 
           <div className="grade" ref={area} style={{ width: largura, height: altura }}>
@@ -294,7 +296,7 @@ function Interno({ cron }: { cron: Cron }) {
               const dentro = faixa && sel!.col === c && r >= faixa.a && r <= faixa.b;
               return (
                 <div key={`${r}-${c}`} className={`celula${dentro ? ' sel' : ''}${r === anos.length ? ' nova' : ''}`}
-                  style={{ left: c * CELL, top: topo[r], width: CELL, height: CELL }}
+                  style={{ left: c * CELL, top: topo[r], width: CELL, height: RH }}
                   onPointerDown={ocupado ? undefined : e => aoPressionar(e, c, r)}>
                   {!ocupado && <button data-add className="mais" tabIndex={-1} aria-label="Adicionar item">+</button>}
                 </div>
@@ -303,7 +305,7 @@ function Interno({ cron }: { cron: Cron }) {
 
             {/* linhas extras dos ramos: só estrutura, sem "+" */}
             {[...new Set(ramos.map(r => r.linha))].map(l => Array.from({ length: colunas }, (_, c) => (
-              <div key={`rm${l}-${c}`} className="celula ramo" style={{ left: c * CELL, top: topo[l] - CELL, width: CELL, height: CELL }} />
+              <div key={`rm${l}-${c}`} className="celula ramo" style={{ left: c * CELL, top: topo[l] - RH, width: CELL, height: RH }} />
             )))}
 
             <svg className="desenho" width={largura} height={altura}>
