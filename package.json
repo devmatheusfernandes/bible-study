@@ -4,24 +4,15 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "dev": "node --env-file-if-exists=.env.local node_modules/astro/bin/astro.mjs dev",
+    "dev": "astro dev",
     "build": "astro build",
-    "start": "node --env-file-if-exists=.env.local ./dist/server/entry.mjs",
+    "start": "astro preview",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/node": "^11.2.1",
-    "@aws-sdk/client-s3": "^3.1194.0",
-    "@aws-sdk/s3-presigned-post": "^3.1194.0",
-    "@aws-sdk/s3-request-presigner": "^3.1194.0",
     "@neon/config": "^1.18.0",
     "@neon/env": "^2.1.29",
-    "astro": "^7.5.2",
-    "files-sdk": "^3.2.2",
-    "pg": "^8.23.1"
-  },
-  "devDependencies": {
-    "@types/pg": "^8.23.1"
+    "astro": "^7.5.2"
   }
 }
