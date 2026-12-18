@@ -3,13 +3,15 @@ import { AnimatePresence, motion } from 'framer-motion';
 import '../styles/app.css';
 import { useCronologia } from '../lib/store';
 import type { Item } from '../lib/tipos';
-import { coresPorGrupo, fmtAno, fmtPeriodo } from '../lib/util';
+import { coresPorGrupo, fmtAno } from '../lib/util';
 import { FormItem, type Preset } from './FormItem';
 
 const CELL = 128; // todas as células são quadradas
 const AXIS = 96;
-const NO = 56; // diâmetro do item
-const SALTO = 112; // distância dos itens trazidos para perto no hover
+const NO = 72; // tamanho do item (quadrado arredondado)
+const SALTO = 124; // distância dos itens trazidos para perto no hover
+const ABERTURA = 100; // espaço lateral entre itens trazidos para perto
+const POR_LINHA = 5;
 
 type Pos = { cx: number; cy: number };
 type Sel = { col: number; r0: number; r1: number };
@@ -83,11 +85,13 @@ export default function Cronologia() {
     });
     const acima = fora.filter(o => o.inicio < x.inicio).sort((a, b) => b.inicio - a.inicio);
     const abaixo = fora.filter(o => o.inicio >= x.inicio).sort((a, b) => a.inicio - b.inicio);
-    setFantasmas([
-      ...acima.map((o, k) => ({ id: o.id, x: px.cx, y: px.cy - (k + 1) * SALTO })),
-      ...abaixo.map((o, k) => ({ id: o.id, x: px.cx, y: px.cy + (k + 1) * SALTO })),
-    ]);
-  }, [pos, porId]);
+    const espalhar = (lista: Item[], dir: 1 | -1) => lista.map((o, k) => {
+      const linha = Math.floor(k / POR_LINHA), idx = k % POR_LINHA, n = Math.min(POR_LINHA, lista.length - linha * POR_LINHA);
+      const gx = px.cx + (idx - (n - 1) / 2) * ABERTURA;
+      return { id: o.id, x: Math.max(NO / 2 + 8, Math.min(colunas * CELL - NO / 2 - 8, gx)), y: px.cy + dir * (linha + 1) * SALTO };
+    });
+    setFantasmas([...espalhar(acima, -1), ...espalhar(abaixo, 1)]);
+  }, [pos, porId, colunas]);
 
   const sair = useCallback(() => {
     window.clearTimeout(saida.current);
@@ -227,7 +231,7 @@ export default function Cronologia() {
                   : `M ${pa.cx} ${pa.cy} C ${pa.cx} ${pa.cy + dy / 2}, ${pb.cx} ${pb.cy - dy / 2}, ${pb.cx} ${pb.cy}`;
                 return (
                   <motion.path key={`${a}-${b}-${ativa}`} d={d} fill="none" stroke={cor(a)} strokeLinecap="round"
-                    strokeWidth={ativa ? 3 : 1.25}
+                    strokeWidth={ativa ? 2 : 1.25}
                     initial={ativa ? { pathLength: 0, opacity: 0 } : false}
                     animate={{ pathLength: 1, opacity: hover == null ? 0.55 : ativa ? 1 : 0.07 }}
                     transition={{ duration: ativa ? 0.5 : 0.25, ease: 'easeOut' }} />
@@ -237,9 +241,12 @@ export default function Cronologia() {
               {fantasmas.map(f => {
                 const px = hover != null ? pos.get(hover) : null;
                 if (!px) return null;
+                const baixo = f.y > px.cy, d0 = baixo ? 1 : -1;
+                const y0 = px.cy + d0 * NO / 2, y1 = f.y - d0 * (NO / 2 + 6), m = (y0 + y1) / 2;
                 return (
-                  <motion.line key={`fl${f.id}`} x1={px.cx} y1={px.cy} x2={f.x} y2={f.y} stroke={cor(f.id)} strokeWidth={2.5} strokeLinecap="round" strokeDasharray="2 6"
-                    initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: 0.4 }} />
+                  <motion.path key={`fl${f.id}`} d={`M ${px.cx} ${y0} C ${px.cx} ${m}, ${f.x} ${m}, ${f.x} ${y1}`} fill="none"
+                    stroke={cor(f.id)} strokeWidth={1.75} strokeLinecap="round"
+                    initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: 0.45, ease: 'easeOut' }} />
                 );
               })}
             </svg>
@@ -266,28 +273,13 @@ export default function Cronologia() {
                     animate={{ x: f.x, y: f.y, scale: 1, opacity: 1 }}
                     exit={{ x: px.cx, y: px.cy, scale: 0.3, opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 230, damping: 22 }}>
-                    <No item={it} x={0} y={0} cor={cor(f.id)} fantasma sub={`${antes ? '↑' : '↓'} ${fmtAno(it.inicio)}`}
+                    <No item={it} x={0} y={0} cor={cor(f.id)} fantasma acima={antes} sub={`${antes ? '↑' : '↓'} ${fmtAno(it.inicio)}`}
                       onEnter={() => window.clearTimeout(saida.current)} onLeave={sair} onClick={() => irPara(f.id)} />
                   </motion.div>
                 );
               })}
             </AnimatePresence>
 
-            <AnimatePresence>
-              {hover != null && porId.get(hover) && pos.get(hover) && (() => {
-                const it = porId.get(hover)!, p = pos.get(hover)!;
-                const esquerda = p.cx > largura - 220;
-                return (
-                  <motion.div key="cartao" className="cartao"
-                    style={{ left: p.cx + (esquerda ? -NO / 2 - 10 : NO / 2 + 10), top: p.cy - 20, translateX: esquerda ? '-100%' : 0 }}
-                    initial={{ opacity: 0, x: esquerda ? 6 : -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}>
-                    <b>{it.nome}</b>
-                    <span>{fmtPeriodo(it)}</span>
-                    {it.ref && <i>{it.ref}</i>}
-                  </motion.div>
-                );
-              })()}
-            </AnimatePresence>
           </div>
 
           {/* nova coluna */}
@@ -310,8 +302,8 @@ export default function Cronologia() {
 }
 
 /* ---------- item: círculo flat com a cor do grupo ---------- */
-function No({ item, x, y, cor, apagado, destaque, fantasma, sub, onEnter, onLeave, onClick }: {
-  item: Item; x: number; y: number; cor: string; apagado?: boolean; destaque?: boolean; fantasma?: boolean; sub?: string;
+function No({ item, x, y, cor, apagado, destaque, fantasma, acima, sub, onEnter, onLeave, onClick }: {
+  item: Item; x: number; y: number; cor: string; apagado?: boolean; destaque?: boolean; fantasma?: boolean; acima?: boolean; sub?: string;
   onEnter: () => void; onLeave: () => void; onClick: () => void;
 }) {
   const style = { left: x, top: y, width: NO, height: NO, marginLeft: -NO / 2, marginTop: -NO / 2 };
@@ -326,7 +318,7 @@ function No({ item, x, y, cor, apagado, destaque, fantasma, sub, onEnter, onLeav
       <div className="no-disco" style={item.imagem ? { borderColor: cor } : { background: cor, borderColor: cor }}>
         {item.imagem ? <img src={item.imagem} alt="" draggable={false} /> : <span>{item.nome.slice(0, 1).toUpperCase()}</span>}
       </div>
-      <div className="no-nome">
+      <div className={`no-nome${acima ? ' acima' : ''}`}>
         {item.nome}
         {sub && <small>{sub}</small>}
       </div>
