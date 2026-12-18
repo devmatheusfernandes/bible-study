@@ -13,26 +13,12 @@ export function validarNome(n: string): string | null {
   return null;
 }
 
-export function resolverImagem(src?: string): string | undefined {
-  if (!src) return undefined;
-  if (src.startsWith('data:') || /^https?:/.test(src)) return src;
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  return `${base}/${src.replace(/^\//, '')}`;
-}
-
 /* ---------- cores ---------- */
 export const PALETA = [
-  '#58cc02', '#1cb0f6', '#ff9600', '#ce82ff', '#ff4b4b',
-  '#00cd9c', '#ffc800', '#ff86d0', '#6c7cff', '#a0d911',
+  '#4f7cff', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6',
+  '#06b6d4', '#f97316', '#ec4899', '#14b8a6', '#84cc16',
 ];
-export const NEUTRO = '#b4bccd';
-
-export function escurecer(hex: string, f = 0.22): string {
-  const n = parseInt(hex.slice(1), 16);
-  const c = (v: number) => Math.max(0, Math.round(v * (1 - f)));
-  const r = c((n >> 16) & 255), g = c((n >> 8) & 255), b = c(n & 255);
-  return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
-}
+export const NEUTRO = '#9aa3b2';
 
 /** Itens ligados entre si (direta ou indiretamente) dividem a mesma cor. */
 export function coresPorGrupo(itens: Item[]): Map<number, string> {

@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import type { Coluna, Item } from '../lib/tipos';
+import type { Item } from '../lib/tipos';
 import type { NovoItem } from '../lib/store';
-import { fmtAno, imagemParaIcone, resolverImagem, validarNome } from '../lib/util';
+import { fmtAno, imagemParaIcone, validarNome } from '../lib/util';
 
-export type Preset = { coluna?: string; inicio?: number; fim?: number; mostrarDuracao?: boolean };
+export type Preset = { coluna?: number; inicio?: number; fim?: number; mostrarDuracao?: boolean };
 
 type Era = 'AEC' | 'EC';
 const paraCampos = (y?: number): { n: string; era: Era } =>
@@ -15,8 +15,8 @@ const paraAno = (n: string, era: Era): number | null => {
   return era === 'AEC' ? -v : v;
 };
 
-export function FormItem({ item, preset, colunas, itens, onSalvar, onExcluir, onFechar }: {
-  item?: Item; preset?: Preset; colunas: Coluna[]; itens: Item[];
+export function FormItem({ item, preset, itens, ocupada, onSalvar, onExcluir, onFechar }: {
+  item?: Item; preset?: Preset; itens: Item[]; ocupada: (coluna: number, ano: number, ignorar?: number) => boolean;
   onSalvar: (v: NovoItem, id?: number) => void; onExcluir: (id: number) => void; onFechar: () => void;
 }) {
   const base = item ?? { ...preset };
@@ -29,7 +29,7 @@ export function FormItem({ item, preset, colunas, itens, onSalvar, onExcluir, on
   const [fimN, setFimN] = useState(fi.n);
   const [fimEra, setFimEra] = useState<Era>(fi.n ? fi.era : ini.era);
   const [duracao, setDuracao] = useState(!!base.mostrarDuracao);
-  const [coluna, setColuna] = useState(item?.coluna ?? preset?.coluna ?? colunas[0]?.id ?? '');
+  const coluna = item?.coluna ?? preset?.coluna ?? 0;
   const [links, setLinks] = useState<number[]>(item?.links ?? []);
   const [imagem, setImagem] = useState<string | undefined>(item?.imagem);
   const [busca, setBusca] = useState('');
@@ -41,7 +41,7 @@ export function FormItem({ item, preset, colunas, itens, onSalvar, onExcluir, on
   const fim = fimN.trim() ? paraAno(fimN, fimEra) : null;
   const erros = {
     nome: validarNome(nome),
-    inicio: inicio == null ? 'Informe o ano de início.' : null,
+    inicio: inicio == null ? 'Informe o ano de início.' : ocupada(coluna, inicio, item?.id) ? 'Já existe um item nesse ano, nesta coluna.' : null,
     fim: fimN.trim() && fim == null ? 'Ano inválido.' : fim != null && inicio != null && fim < inicio ? 'O fim não pode ser antes do início.' : null,
   };
   const ok = !erros.nome && !erros.inicio && !erros.fim;
@@ -84,7 +84,7 @@ export function FormItem({ item, preset, colunas, itens, onSalvar, onExcluir, on
         <div className="modal-corpo">
           <div className="linha-img">
             <button type="button" className="img-escolher" onClick={() => arq.current?.click()} aria-label="Escolher imagem">
-              {imagem ? <img src={resolverImagem(imagem)} alt="" /> : <span>＋<br />ícone</span>}
+              {imagem ? <img src={imagem} alt="" /> : <span>＋<br />ícone</span>}
             </button>
             <input ref={arq} type="file" accept="image/*" hidden onChange={async e => {
               const f = e.target.files?.[0];
@@ -133,13 +133,6 @@ export function FormItem({ item, preset, colunas, itens, onSalvar, onExcluir, on
             <input type="checkbox" disabled={fim == null} checked={duracao && fim != null} onChange={e => setDuracao(e.target.checked)} />
             <span>Mostrar a duração na tabela <i>(barra vertical do início ao fim)</i></span>
           </motion.label>
-
-          <label className="campo">
-            <span>Coluna</span>
-            <select value={coluna} onChange={e => setColuna(e.target.value)}>
-              {colunas.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
-            </select>
-          </label>
 
           <div className="campo">
             <span>Ligações <i>(opcional)</i></span>

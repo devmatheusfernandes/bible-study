@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import mock from '../data/mock.json';
 import type { Dados, Item } from './tipos';
 
-const CHAVE = 'bible-study:cronologia:v1';
+const CHAVE = 'bible-study:cronologia:v2';
 
 const exemplo = (): Dados => ({
   colunas: mock.colunas,
@@ -46,9 +46,7 @@ export function useCronologia() {
     setDados(d => ({ ...d, itens: d.itens.filter(i => i.id !== id).map(i => ({ ...i, links: i.links.filter(l => l !== id) })) }));
   }, []);
 
-  const adicionarColuna = useCallback((nome: string) => {
-    setDados(d => ({ ...d, colunas: [...d.colunas, { id: `c${Date.now().toString(36)}`, nome: nome.trim() }] }));
-  }, []);
+  const adicionarColuna = useCallback(() => setDados(d => ({ ...d, colunas: d.colunas + 1 })), []);
 
   const restaurarExemplo = useCallback(() => setDados(exemplo()), []);
 

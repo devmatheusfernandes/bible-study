@@ -1,5 +1,3 @@
-export type Coluna = { id: string; nome: string };
-
 export type Item = {
   id: number;
   nome: string; // obrigatório, até 3 palavras e 14 letras
@@ -8,8 +6,8 @@ export type Item = {
   fim?: number;
   mostrarDuracao?: boolean; // desenha a barra de duração na tabela
   links: number[]; // ids de itens ligados (sempre simétrico)
-  imagem?: string; // 'icons/x.svg' (relativo ao site) ou data URL
-  coluna: string;
+  imagem?: string; // data URL (ícone enviado pelo usuário)
+  coluna: number; // índice da coluna (0 = primeira)
 };
 
-export type Dados = { colunas: Coluna[]; itens: Item[]; proximoId: number };
+export type Dados = { colunas: number; itens: Item[]; proximoId: number };

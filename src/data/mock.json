@@ -1,430 +1,376 @@
 {
-  "colunas": [
-    {
-      "id": "eventos",
-      "nome": "Eventos"
-    },
-    {
-      "id": "povo",
-      "nome": "Povo de Jeová"
-    },
-    {
-      "id": "serp",
-      "nome": "Descendente da serpente"
-    },
-    {
-      "id": "nacoes",
-      "nome": "Nações"
-    }
-  ],
-  "itens": [
-    {
-      "id": 1,
-      "nome": "Anjos rebeldes",
-      "ref": "Gênesis 6:1, 2; 1 Pedro 3:19, 20; Judas 6",
-      "inicio": -2900,
-      "links": [
-        33
-      ],
-      "imagem": "icons/angels.svg",
-      "coluna": "serp"
-    },
-    {
-      "id": 2,
-      "nome": "Constrói arca",
-      "ref": "Gênesis 6:13–22; Hebreus 11:7; 2 Pedro 2:5",
-      "inicio": -2420,
-      "links": [],
-      "imagem": "icons/ark.svg",
-      "coluna": "eventos"
-    },
-    {
-      "id": 3,
-      "nome": "Linha de Caim",
-      "ref": "Gênesis 4:17–24",
-      "inicio": -3700,
-      "links": [],
-      "imagem": "icons/cainCity.svg",
-      "coluna": "serp"
-    },
-    {
-      "id": 4,
-      "nome": "Dia 7",
-      "ref": "Gênesis 2:1–3; Hebreus 4:4–6",
-      "inicio": -4026,
-      "links": [],
-      "imagem": "icons/day7.svg",
-      "coluna": "eventos"
-    },
-    {
-      "id": 5,
-      "nome": "Dilúvio global",
-      "ref": "Gênesis 7:11, 12, 23; 2 Pedro 2:4, 5; Judas 6",
-      "inicio": -2370,
-      "links": [
-        9,
-        11,
-        15,
-        23,
-        35
-      ],
-      "imagem": "icons/flood.svg",
-      "coluna": "eventos"
-    },
-    {
-      "id": 6,
-      "nome": "Enoque levado",
-      "ref": "Gênesis 5:23, 24; Hebreus 11:5",
-      "inicio": -3039,
-      "links": [
-        18
-      ],
-      "imagem": "icons/ascend.svg",
-      "coluna": "eventos"
-    },
-    {
-      "id": 7,
-      "nome": "Expulsão Éden",
-      "ref": "Gênesis 3:22–24",
-      "inicio": -4026,
-      "links": [
-        10,
-        12
-      ],
-      "imagem": "icons/exile.svg",
-      "coluna": "eventos"
-    },
-    {
-      "id": 8,
-      "nome": "Morte de Adão",
-      "ref": "Gênesis 5:5",
-      "inicio": -3096,
-      "links": [
-        14,
-        18
-      ],
-      "imagem": "icons/grave.svg",
-      "coluna": "eventos"
-    },
-    {
-      "id": 9,
-      "nome": "Nefilins",
-      "ref": "Gênesis 6:4, 11–13",
-      "inicio": -2700,
-      "links": [
-        5
-      ],
-      "imagem": "icons/nephilim.svg",
-      "coluna": "serp"
-    },
-    {
-      "id": 10,
-      "nome": "Pecado inicial",
-      "ref": "Gênesis 3:1–6; Romanos 5:12",
-      "inicio": -4026,
-      "links": [
-        7,
-        14
-      ],
-      "imagem": "icons/fruit.svg",
-      "coluna": "eventos"
-    },
-    {
-      "id": 11,
-      "nome": "120 anos",
-      "ref": "Gênesis 6:3",
-      "inicio": -2490,
-      "links": [
-        5
-      ],
-      "imagem": "icons/prophecy.svg",
-      "coluna": "eventos"
-    },
-    {
-      "id": 12,
-      "nome": "Promessa",
-      "ref": "Gênesis 3:14, 15",
-      "inicio": -4026,
-      "links": [
-        7
-      ],
-      "imagem": "icons/promise.svg",
-      "coluna": "eventos"
-    },
-    {
-      "id": 13,
-      "nome": "Abel",
-      "ref": "Gênesis 4:2–10; Hebreus 11:4",
-      "inicio": -3920,
-      "links": [
-        16
-      ],
-      "imagem": "icons/abel.svg",
-      "coluna": "povo"
-    },
-    {
-      "id": 14,
-      "nome": "Adão",
-      "ref": "Gênesis 1:27, 31; 2:7, 8, 15",
-      "inicio": -4026,
-      "fim": -3096,
-      "mostrarDuracao": true,
-      "links": [
-        8,
-        10,
-        20
-      ],
-      "imagem": "icons/adam.svg",
-      "coluna": "povo"
-    },
-    {
-      "id": 15,
-      "nome": "Cã",
-      "ref": "Gênesis 9:20–25; 10:6–20",
-      "inicio": -2370,
-      "links": [
-        5
-      ],
-      "imagem": "icons/personDark.svg",
-      "coluna": "nacoes"
-    },
-    {
-      "id": 16,
-      "nome": "Caim",
-      "ref": "Gênesis 4:1–16; 1 João 3:12",
-      "inicio": -3920,
-      "links": [
-        13
-      ],
-      "imagem": "icons/cain.svg",
-      "coluna": "serp"
-    },
-    {
-      "id": 17,
-      "nome": "Enoque de Caim",
-      "ref": "Gênesis 4:17, 18",
-      "inicio": -3800,
-      "links": [],
-      "imagem": "icons/person.svg",
-      "coluna": "serp"
-    },
-    {
-      "id": 18,
-      "nome": "Enoque",
-      "ref": "Gênesis 5:21–24; Judas 14, 15",
-      "inicio": -3404,
-      "fim": -3039,
-      "mostrarDuracao": true,
-      "links": [
-        6,
-        8
-      ],
-      "imagem": "icons/person.svg",
-      "coluna": "povo"
-    },
-    {
-      "id": 19,
-      "nome": "Enos",
-      "ref": "Gênesis 4:26; 5:6–11",
-      "inicio": -3791,
-      "fim": -2886,
-      "links": [
-        36
-      ],
-      "imagem": "icons/person.svg",
-      "coluna": "povo"
-    },
-    {
-      "id": 20,
-      "nome": "Eva",
-      "ref": "Gênesis 2:18–24; 1:27, 31",
-      "inicio": -4026,
-      "links": [
-        14
-      ],
-      "imagem": "icons/woman.svg",
-      "coluna": "povo"
-    },
-    {
-      "id": 21,
-      "nome": "Irade",
-      "ref": "Gênesis 4:18",
-      "inicio": -3720,
-      "links": [],
-      "imagem": "icons/person.svg",
-      "coluna": "serp"
-    },
-    {
-      "id": 22,
-      "nome": "Jabal",
-      "ref": "Gênesis 4:20",
-      "inicio": -3410,
-      "links": [
-        25
-      ],
-      "imagem": "icons/person.svg",
-      "coluna": "serp"
-    },
-    {
-      "id": 23,
-      "nome": "Jafé",
-      "ref": "Gênesis 9:27; 10:2–5",
-      "inicio": -2370,
-      "links": [
-        5
-      ],
-      "imagem": "icons/person.svg",
-      "coluna": "nacoes"
-    },
-    {
-      "id": 24,
-      "nome": "Jarede",
-      "ref": "Gênesis 5:15–20",
-      "inicio": -3566,
-      "fim": -2604,
-      "mostrarDuracao": true,
-      "links": [],
-      "imagem": "icons/person.svg",
-      "coluna": "povo"
-    },
-    {
-      "id": 25,
-      "nome": "Jubal",
-      "ref": "Gênesis 4:21",
-      "inicio": -3405,
-      "links": [
-        22,
-        37
-      ],
-      "imagem": "icons/person.svg",
-      "coluna": "serp"
-    },
-    {
-      "id": 26,
-      "nome": "Lameque (Caim)",
-      "ref": "Gênesis 4:18–24",
-      "inicio": -3480,
-      "links": [],
-      "imagem": "icons/person.svg",
-      "coluna": "serp"
-    },
-    {
-      "id": 27,
-      "nome": "Lameque (Noé)",
-      "ref": "Gênesis 5:25–31",
-      "inicio": -3152,
-      "fim": -2375,
-      "links": [
-        33
-      ],
-      "imagem": "icons/person.svg",
-      "coluna": "povo"
-    },
-    {
-      "id": 28,
-      "nome": "Maalalel",
-      "ref": "Gênesis 5:12–17",
-      "inicio": -3631,
-      "fim": -2736,
-      "links": [],
-      "imagem": "icons/person.svg",
-      "coluna": "povo"
-    },
-    {
-      "id": 29,
-      "nome": "Matusalém",
-      "ref": "Gênesis 5:21–27",
-      "inicio": -3339,
-      "fim": -2370,
-      "mostrarDuracao": true,
-      "links": [],
-      "imagem": "icons/elder.svg",
-      "coluna": "povo"
-    },
-    {
-      "id": 30,
-      "nome": "Metusael",
-      "ref": "Gênesis 4:18",
-      "inicio": -3560,
-      "links": [],
-      "imagem": "icons/person.svg",
-      "coluna": "serp"
-    },
-    {
-      "id": 31,
-      "nome": "Meujael",
-      "ref": "Gênesis 4:18",
-      "inicio": -3640,
-      "links": [],
-      "imagem": "icons/person.svg",
-      "coluna": "serp"
-    },
-    {
-      "id": 32,
-      "nome": "Naamá",
-      "ref": "Gênesis 4:22",
-      "inicio": -3395,
-      "links": [],
-      "imagem": "icons/person.svg",
-      "coluna": "serp"
-    },
-    {
-      "id": 33,
-      "nome": "Noé",
-      "ref": "Gênesis 5:28, 29; 6:8, 9; 9:18, 19",
-      "inicio": -2970,
-      "fim": -2020,
-      "links": [
-        1,
-        27
-      ],
-      "imagem": "icons/person.svg",
-      "coluna": "povo"
-    },
-    {
-      "id": 34,
-      "nome": "Quenã",
-      "ref": "Gênesis 5:9–14",
-      "inicio": -3701,
-      "fim": -2791,
-      "links": [],
-      "imagem": "icons/person.svg",
-      "coluna": "povo"
-    },
-    {
-      "id": 35,
-      "nome": "Sem",
-      "ref": "Gênesis 9:26; 10:21–31; 11:10, 11",
-      "inicio": -2370,
-      "fim": -1868,
-      "links": [
-        5
-      ],
-      "imagem": "icons/person.svg",
-      "coluna": "povo"
-    },
-    {
-      "id": 36,
-      "nome": "Sete",
-      "ref": "Gênesis 4:25; 5:3–8; Lucas 3:38",
-      "inicio": -3896,
-      "fim": -2984,
-      "links": [
-        19
-      ],
-      "imagem": "icons/person.svg",
-      "coluna": "povo"
-    },
-    {
-      "id": 37,
-      "nome": "Tubal-Caim",
-      "ref": "Gênesis 4:22",
-      "inicio": -3400,
-      "links": [
-        25
-      ],
-      "imagem": "icons/person.svg",
-      "coluna": "serp"
-    }
-  ]
+ "colunas": 6,
+ "itens": [
+  {
+   "id": 1,
+   "nome": "Anjos rebeldes",
+   "ref": "Gênesis 6:1, 2; 1 Pedro 3:19, 20; Judas 6",
+   "inicio": -2900,
+   "links": [
+    33
+   ],
+   "coluna": 2
+  },
+  {
+   "id": 2,
+   "nome": "Constrói arca",
+   "ref": "Gênesis 6:13–22; Hebreus 11:7; 2 Pedro 2:5",
+   "inicio": -2420,
+   "links": [],
+   "coluna": 1
+  },
+  {
+   "id": 3,
+   "nome": "Linha de Caim",
+   "ref": "Gênesis 4:17–24",
+   "inicio": -3700,
+   "links": [],
+   "coluna": 2
+  },
+  {
+   "id": 4,
+   "nome": "Dia 7",
+   "ref": "Gênesis 2:1–3; Hebreus 4:4–6",
+   "inicio": -4026,
+   "links": [],
+   "coluna": 0
+  },
+  {
+   "id": 5,
+   "nome": "Dilúvio global",
+   "ref": "Gênesis 7:11, 12, 23; 2 Pedro 2:4, 5; Judas 6",
+   "inicio": -2370,
+   "links": [
+    9,
+    11,
+    15,
+    23,
+    35
+   ],
+   "coluna": 1
+  },
+  {
+   "id": 6,
+   "nome": "Enoque levado",
+   "ref": "Gênesis 5:23, 24; Hebreus 11:5",
+   "inicio": -3039,
+   "links": [
+    18
+   ],
+   "coluna": 3
+  },
+  {
+   "id": 7,
+   "nome": "Expulsão Éden",
+   "ref": "Gênesis 3:22–24",
+   "inicio": -4026,
+   "links": [
+    10,
+    12
+   ],
+   "coluna": 1
+  },
+  {
+   "id": 8,
+   "nome": "Morte de Adão",
+   "ref": "Gênesis 5:5",
+   "inicio": -3096,
+   "links": [
+    14,
+    18
+   ],
+   "coluna": 3
+  },
+  {
+   "id": 9,
+   "nome": "Nefilins",
+   "ref": "Gênesis 6:4, 11–13",
+   "inicio": -2700,
+   "links": [
+    5
+   ],
+   "coluna": 2
+  },
+  {
+   "id": 10,
+   "nome": "Pecado inicial",
+   "ref": "Gênesis 3:1–6; Romanos 5:12",
+   "inicio": -4026,
+   "links": [
+    7,
+    14
+   ],
+   "coluna": 2
+  },
+  {
+   "id": 11,
+   "nome": "120 anos",
+   "ref": "Gênesis 6:3",
+   "inicio": -2490,
+   "links": [
+    5
+   ],
+   "coluna": 1
+  },
+  {
+   "id": 12,
+   "nome": "Promessa",
+   "ref": "Gênesis 3:14, 15",
+   "inicio": -4026,
+   "links": [
+    7
+   ],
+   "coluna": 3
+  },
+  {
+   "id": 13,
+   "nome": "Abel",
+   "ref": "Gênesis 4:2–10; Hebreus 11:4",
+   "inicio": -3920,
+   "links": [
+    16
+   ],
+   "coluna": 1
+  },
+  {
+   "id": 14,
+   "nome": "Adão",
+   "ref": "Gênesis 1:27, 31; 2:7, 8, 15",
+   "inicio": -4026,
+   "fim": -3096,
+   "mostrarDuracao": true,
+   "links": [
+    8,
+    10,
+    20
+   ],
+   "coluna": 4
+  },
+  {
+   "id": 15,
+   "nome": "Cã",
+   "ref": "Gênesis 9:20–25; 10:6–20",
+   "inicio": -2370,
+   "links": [
+    5
+   ],
+   "coluna": 3
+  },
+  {
+   "id": 16,
+   "nome": "Caim",
+   "ref": "Gênesis 4:1–16; 1 João 3:12",
+   "inicio": -3920,
+   "links": [
+    13
+   ],
+   "coluna": 2
+  },
+  {
+   "id": 17,
+   "nome": "Enoque de Caim",
+   "ref": "Gênesis 4:17, 18",
+   "inicio": -3800,
+   "links": [],
+   "coluna": 2
+  },
+  {
+   "id": 18,
+   "nome": "Enoque",
+   "ref": "Gênesis 5:21–24; Judas 14, 15",
+   "inicio": -3404,
+   "fim": -3039,
+   "mostrarDuracao": true,
+   "links": [
+    6,
+    8
+   ],
+   "coluna": 2
+  },
+  {
+   "id": 19,
+   "nome": "Enos",
+   "ref": "Gênesis 4:26; 5:6–11",
+   "inicio": -3791,
+   "fim": -2886,
+   "links": [
+    36
+   ],
+   "coluna": 1
+  },
+  {
+   "id": 20,
+   "nome": "Eva",
+   "ref": "Gênesis 2:18–24; 1:27, 31",
+   "inicio": -4026,
+   "links": [
+    14
+   ],
+   "coluna": 5
+  },
+  {
+   "id": 21,
+   "nome": "Irade",
+   "ref": "Gênesis 4:18",
+   "inicio": -3720,
+   "links": [],
+   "coluna": 2
+  },
+  {
+   "id": 22,
+   "nome": "Jabal",
+   "ref": "Gênesis 4:20",
+   "inicio": -3410,
+   "links": [
+    25
+   ],
+   "coluna": 2
+  },
+  {
+   "id": 23,
+   "nome": "Jafé",
+   "ref": "Gênesis 9:27; 10:2–5",
+   "inicio": -2370,
+   "links": [
+    5
+   ],
+   "coluna": 4
+  },
+  {
+   "id": 24,
+   "nome": "Jarede",
+   "ref": "Gênesis 5:15–20",
+   "inicio": -3566,
+   "fim": -2604,
+   "mostrarDuracao": true,
+   "links": [],
+   "coluna": 1
+  },
+  {
+   "id": 25,
+   "nome": "Jubal",
+   "ref": "Gênesis 4:21",
+   "inicio": -3405,
+   "links": [
+    22,
+    37
+   ],
+   "coluna": 2
+  },
+  {
+   "id": 26,
+   "nome": "Lameque (Caim)",
+   "ref": "Gênesis 4:18–24",
+   "inicio": -3480,
+   "links": [],
+   "coluna": 2
+  },
+  {
+   "id": 27,
+   "nome": "Lameque (Noé)",
+   "ref": "Gênesis 5:25–31",
+   "inicio": -3152,
+   "fim": -2375,
+   "links": [
+    33
+   ],
+   "coluna": 3
+  },
+  {
+   "id": 28,
+   "nome": "Maalalel",
+   "ref": "Gênesis 5:12–17",
+   "inicio": -3631,
+   "fim": -2736,
+   "links": [],
+   "coluna": 1
+  },
+  {
+   "id": 29,
+   "nome": "Matusalém",
+   "ref": "Gênesis 5:21–27",
+   "inicio": -3339,
+   "fim": -2370,
+   "mostrarDuracao": true,
+   "links": [],
+   "coluna": 0
+  },
+  {
+   "id": 30,
+   "nome": "Metusael",
+   "ref": "Gênesis 4:18",
+   "inicio": -3560,
+   "links": [],
+   "coluna": 2
+  },
+  {
+   "id": 31,
+   "nome": "Meujael",
+   "ref": "Gênesis 4:18",
+   "inicio": -3640,
+   "links": [],
+   "coluna": 2
+  },
+  {
+   "id": 32,
+   "nome": "Naamá",
+   "ref": "Gênesis 4:22",
+   "inicio": -3395,
+   "links": [],
+   "coluna": 3
+  },
+  {
+   "id": 33,
+   "nome": "Noé",
+   "ref": "Gênesis 5:28, 29; 6:8, 9; 9:18, 19",
+   "inicio": -2970,
+   "fim": -2020,
+   "links": [
+    1,
+    27
+   ],
+   "coluna": 2
+  },
+  {
+   "id": 34,
+   "nome": "Quenã",
+   "ref": "Gênesis 5:9–14",
+   "inicio": -3701,
+   "fim": -2791,
+   "links": [],
+   "coluna": 1
+  },
+  {
+   "id": 35,
+   "nome": "Sem",
+   "ref": "Gênesis 9:26; 10:21–31; 11:10, 11",
+   "inicio": -2370,
+   "fim": -1868,
+   "links": [
+    5
+   ],
+   "coluna": 2
+  },
+  {
+   "id": 36,
+   "nome": "Sete",
+   "ref": "Gênesis 4:25; 5:3–8; Lucas 3:38",
+   "inicio": -3896,
+   "fim": -2984,
+   "links": [
+    19
+   ],
+   "coluna": 1
+  },
+  {
+   "id": 37,
+   "nome": "Tubal-Caim",
+   "ref": "Gênesis 4:22",
+   "inicio": -3400,
+   "links": [
+    25
+   ],
+   "coluna": 3
+  }
+ ]
 }
