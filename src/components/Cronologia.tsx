@@ -285,10 +285,14 @@ export default function Cronologia() {
                 const pa = pos.get(a), pb = pos.get(b);
                 if (!pa || !pb || cobertos.has(`${a}-${b}`)) return null;
                 const ativa = hover === a || hover === b;
-                const dy = pb.cy - pa.cy;
-                const d = Math.abs(dy) < 2
-                  ? `M ${pa.cx} ${pa.cy} Q ${(pa.cx + pb.cx) / 2} ${pa.cy - 40} ${pb.cx} ${pb.cy}`
-                  : `M ${pa.cx} ${pa.cy} C ${pa.cx} ${pa.cy + dy / 2}, ${pb.cx} ${pb.cy - dy / 2}, ${pb.cx} ${pb.cy}`;
+                // linhas diferentes: sai de baixo do nome do item de cima e chega no topo do de baixo
+                const [de, para] = pa.cy <= pb.cy ? [pa, pb] : [pb, pa];
+                const d = para.cy - de.cy < 2
+                  ? `M ${pa.cx} ${pa.cy} C ${pa.cx} ${pa.cy - 54}, ${pb.cx} ${pb.cy - 54}, ${pb.cx} ${pb.cy}`
+                  : (() => {
+                    const y0 = de.cy + NO / 2 + 36, y1 = para.cy - NO / 2 - 4, m = (y0 + y1) / 2;
+                    return `M ${de.cx} ${y0} C ${de.cx} ${m}, ${para.cx} ${m}, ${para.cx} ${y1}`;
+                  })();
                 return (
                   <motion.path key={`${a}-${b}-${ativa}`} d={d} fill="none" stroke={cor(a)} strokeLinecap="round"
                     strokeWidth={ativa ? 2 : 1.25}
