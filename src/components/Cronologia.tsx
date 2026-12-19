@@ -277,7 +277,16 @@ function Interno({ cron }: { cron: Cron }) {
 
             {/* linhas extras dos ramos: só estrutura, sem "+" */}
             {[...new Set(ramos.map(r => r.linha))].map(l => Array.from({ length: colunas }, (_, c) => (
-              <div key={`rm${l}-${c}`} className="celula ramo" style={{ left: c * CELL, top: topo[l] - RH, width: CELL, height: RH }} />
+              <div key={`rm${l}-${c}`} className="celula ramo" style={{ left: c * CELL, top: topo[l] - RH, width: CELL, height: RH }}>
+                {!ramos.some(rm => rm.linha === l && Math.abs(rm.x - (c * CELL + CELL / 2)) < NO) && (
+                  <button className="mais" tabIndex={-1} aria-label="Adicionar item sem data"
+                    onClick={() => {
+                      // sem data: entra antes do primeiro item da linha logo abaixo
+                      const abaixo = itens.filter(i => linhaDe.get(i.inicio) === l).sort((a, b) => a.coluna - b.coluna)[0];
+                      if (abaixo) setEditor({ preset: { coluna: c, ancora: { ref: abaixo.id, lado: 'antes' } } });
+                    }}>+</button>
+                )}
+              </div>
             )))}
 
             <svg className="desenho" width={largura} height={altura}>

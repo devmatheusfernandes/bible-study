@@ -4,7 +4,7 @@ import type { Item } from '../lib/tipos';
 import type { NovoItem } from '../lib/store';
 import { fmtAno, imagemParaIcone, validarNome } from '../lib/util';
 
-export type Preset = { coluna?: number; inicio?: number; fim?: number; mostrarDuracao?: boolean };
+export type Preset = { coluna?: number; inicio?: number; fim?: number; mostrarDuracao?: boolean; ancora?: { ref: number; lado: 'antes' | 'depois' } };
 
 type Era = 'AEC' | 'EC';
 const paraCampos = (y?: number): { n: string; era: Era } =>
@@ -32,9 +32,9 @@ export function FormItem({ item, preset, itens, ocupada, onSalvar, onRepetir, on
   const [iniEra, setIniEra] = useState<Era>(ini.era);
   const [fimN, setFimN] = useState(fi.n);
   const [fimEra, setFimEra] = useState<Era>(fi.n ? fi.era : ini.era);
-  const [semData, setSemData] = useState(!!item?.ancora);
-  const [lado, setLado] = useState<'antes' | 'depois'>(item?.ancora?.lado ?? 'depois');
-  const [refId, setRefId] = useState<number | null>(item?.ancora?.ref ?? null);
+  const [semData, setSemData] = useState(!!(item?.ancora ?? preset?.ancora));
+  const [lado, setLado] = useState<'antes' | 'depois'>((item?.ancora ?? preset?.ancora)?.lado ?? 'depois');
+  const [refId, setRefId] = useState<number | null>((item?.ancora ?? preset?.ancora)?.ref ?? null);
   const [buscaRef, setBuscaRef] = useState('');
   const [duracao, setDuracao] = useState(!!base.mostrarDuracao);
   const coluna = item?.coluna ?? preset?.coluna ?? 0;

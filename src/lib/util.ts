@@ -27,6 +27,7 @@ export function resolverAncoras(itens: Item[]): Item[] {
       let v: number;
       if (it.ancora!.lado === 'depois') { const p = linhas.find(y => y > r); v = p == null ? r + 1 : (r + p) / 2; }
       else { const a = [...linhas].reverse().find(y => y < r); v = a == null ? r - 1 : (r + a) / 2; }
+      if (Number.isInteger(v)) v += it.ancora!.lado === 'depois' ? 0.01 : -0.01; // nunca vira um ano "de verdade"
       novo.set(it.id, v); feito.add(it.id); progresso = true;
     }
   }
