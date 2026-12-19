@@ -6,58 +6,28 @@ import type { Item } from '../lib/tipos';
 import { coresPorGrupo, fmtAno } from '../lib/util';
 import { FormItem, type Preset } from './FormItem';
 
-/* medidas: no desktop são fixas; no celular encolhem para as colunas caberem na tela
-   (se mesmo assim não couberem, só a grade rola na horizontal e o eixo dos anos fica fixo) */
-let CELL = 128; // largura da célula (no desktop são quadradas)
-let RH = 128; // altura da linha
-let AXIS = 96;
-let NO = 72; // tamanho do item (quadrado arredondado)
-let SALTO = 124; // distância dos itens trazidos para perto no hover
-let ABERTURA = 100; // espaço lateral entre itens trazidos para perto
-let CY = 54; // centro do item dentro da célula
-let LBL = 36; // distância do centro do item ao fim do nome
-let ARCO = 54;
-let GAP = 40;
-let NOVA = 56;
-let FONTE = 12.5;
+const CELL = 128; // todas as células são quadradas
+const RH = 128; // altura da linha
+const AXIS = 96;
+const NO = 72; // tamanho do item (quadrado arredondado)
+const SALTO = 124; // distância dos itens trazidos para perto no hover
+const ABERTURA = 100; // espaço lateral entre itens trazidos para perto
+const CY = 54; // centro do item dentro da célula
+const LBL = 36; // distância do centro do item ao fim do nome
+const ARCO = 54;
+const GAP = 40;
+const NOVA = 56;
+const FONTE = 12.5;
 const POR_LINHA = 5;
-
-function medir(vw: number, colunas: number) {
-  const movel = vw <= 700;
-  AXIS = movel ? 0 : 96; // no celular os anos ficam sobre a grade, sem coluna própria
-  NOVA = movel ? 20 : 56;
-  CELL = movel ? Math.max(40, Math.min(128, Math.floor((vw - AXIS - NOVA) / colunas))) : 128;
-  RH = movel ? Math.round(CELL * 1.75) : 128;
-  const k = CELL / 128;
-  const razao = CELL >= 128 ? 0.5625 : CELL <= 60 ? 0.8 : 0.5625 + (0.8 - 0.5625) * ((128 - CELL) / 68);
-  NO = Math.round(CELL * razao);
-  FONTE = movel ? 10 : 12.5;
-  const H = movel ? Math.round(FONTE * 2.1) : 16; // altura do nome (até 2 linhas no celular)
-  CY = Math.max(NO / 2 + 2, Math.round((RH - NO - 4 - H) / 2 + NO / 2));
-  LBL = movel ? H + 8 : 36;
-  ARCO = Math.round(54 * Math.max(0.5, k));
-  GAP = movel ? 8 : 40;
-  SALTO = Math.round(124 * Math.max(0.55, k));
-  ABERTURA = Math.max(NO + 6, Math.round(100 * Math.max(0.55, k)));
-}
 
 type Pos = { cx: number; cy: number };
 type Sel = { col: number; r0: number; r1: number };
 type Editor = { item?: Item; preset?: Preset } | null;
-
 type Cron = ReturnType<typeof useCronologia>;
 
 export default function Cronologia() {
   const cron = useCronologia();
-  const [vw, setVw] = useState(() => window.innerWidth);
-  useEffect(() => {
-    const f = () => setVw(window.innerWidth);
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, []);
-  medir(vw, cron.dados.colunas);
-  // as medidas mudam: recomeça o desenho com os novos tamanhos
-  return <Interno key={`${CELL}-${AXIS}`} cron={cron} />;
+  return <Interno cron={cron} />;
 }
 
 function Interno({ cron }: { cron: Cron }) {

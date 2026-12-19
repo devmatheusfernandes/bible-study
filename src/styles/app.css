@@ -116,24 +116,6 @@ button { cursor: pointer; }
 .sugestoes li button.marcado { background: #eef2ff; color: #3b5bdb; }
 .dica { margin: 2px 0 0; color: var(--suave); font-size: 0.74rem; }
 
-@media (max-width: 700px) {
-  .eixo { width: 0 !important; border: 0; background: transparent; }
-  .ano { flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 3px; padding: 3px 0 0 3px; border: 0; pointer-events: none; right: auto; width: 90px; }
-  .ano strong { font-size: 0.6rem; color: #9aa1b2; font-weight: 600; }
-  .ano span { font-size: 0.5rem; margin: 1px 0 0; letter-spacing: 0.04em; }
-  .ano.novo { display: none; }
-  .celula { border-right-color: transparent; border-bottom-color: #f4f4f7; }
-  .trilha { display: none; }
-  .mais { width: 24px; height: 24px; font-size: 1.05rem; }
-  .no-nome { font-weight: 700; }
-  .no-disco span { font-size: 1.1rem; }
-  .no-disco { border-width: 2px; }
-  .no-fantasma::before { inset: -3px; }
-  .no-fantasma .no-nome { padding: 0 3px; border-radius: 5px; }
-  .nova-coluna { border-left-color: transparent; }
-  .restaurar { font-size: 0.64rem; padding: 4px 8px; }
-}
-
 .ano .sem-data { margin: 0; font-size: 0.62rem; letter-spacing: 0.03em; color: #b8bdc9; text-transform: lowercase; }
 .era.lado { align-self: flex-start; }
 .era.lado button { padding: 6px 12px; }
