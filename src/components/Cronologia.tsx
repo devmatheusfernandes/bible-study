@@ -8,7 +8,7 @@ import { FormItem, type Preset } from './FormItem';
 
 const CELL = 128; // todas as células são quadradas
 const RH = 128; // altura da linha
-const AXIS = 96;
+const AXIS = 56;
 const NO = 72; // tamanho do item (quadrado arredondado)
 const SALTO = 124; // distância dos itens trazidos para perto no hover
 const ABERTURA = 100; // espaço lateral entre itens trazidos para perto
@@ -129,12 +129,6 @@ function Interno({ cron }: { cron: Cron }) {
     itens.forEach(i => i.links.forEach(l => { if (i.id < l && porId.has(l)) out.push([i.id, l]); }));
     return out;
   }, [itens, porId]);
-
-  /* trilha fina que acompanha os itens de cada coluna, de cima para baixo */
-  const trilhas = useMemo(() => Array.from({ length: colunas }, (_, col) => {
-    const ps = itens.filter(i => i.coluna === col).sort((a, b) => a.inicio - b.inicio).map(i => pos.get(i.id)!);
-    return ps.map((p, k) => (k ? `M ${ps[k - 1].cx} ${ps[k - 1].cy} L ${p.cx} ${p.cy}` : '')).join(' ');
-  }), [colunas, itens, pos]);
 
   /* ---------- hover ---------- */
   const relacionados = useMemo(() => new Set(hover != null ? porId.get(hover)?.links ?? [] : []), [hover, porId]);
@@ -290,8 +284,7 @@ function Interno({ cron }: { cron: Cron }) {
             )))}
 
             <svg className="desenho" width={largura} height={altura}>
-              {trilhas.map((d, c) => d && <path key={c} d={d} className="trilha" />)}
-
+              
               {barras.map(({ item: it, y1 }) => {
                 const p = pos.get(it.id)!, w = 18, c = cor(it.id);
                 const apagado = hover != null && hover !== it.id && !relacionados.has(it.id);
