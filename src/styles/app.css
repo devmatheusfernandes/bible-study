@@ -133,3 +133,7 @@ button { cursor: pointer; }
   .nova-coluna { border-left-color: transparent; }
   .restaurar { font-size: 0.64rem; padding: 4px 8px; }
 }
+
+.ano .sem-data { margin: 0; font-size: 0.62rem; letter-spacing: 0.03em; color: #b8bdc9; text-transform: lowercase; }
+.era.lado { align-self: flex-start; }
+.era.lado button { padding: 6px 12px; }

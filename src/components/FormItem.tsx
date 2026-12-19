@@ -32,6 +32,10 @@ export function FormItem({ item, preset, itens, ocupada, onSalvar, onRepetir, on
   const [iniEra, setIniEra] = useState<Era>(ini.era);
   const [fimN, setFimN] = useState(fi.n);
   const [fimEra, setFimEra] = useState<Era>(fi.n ? fi.era : ini.era);
+  const [semData, setSemData] = useState(!!item?.ancora);
+  const [lado, setLado] = useState<'antes' | 'depois'>(item?.ancora?.lado ?? 'depois');
+  const [refId, setRefId] = useState<number | null>(item?.ancora?.ref ?? null);
+  const [buscaRef, setBuscaRef] = useState('');
   const [duracao, setDuracao] = useState(!!base.mostrarDuracao);
   const coluna = item?.coluna ?? preset?.coluna ?? 0;
   const [links, setLinks] = useState<number[]>(item?.links ?? []);
@@ -45,10 +49,16 @@ export function FormItem({ item, preset, itens, ocupada, onSalvar, onRepetir, on
   const fim = fimN.trim() ? paraAno(fimN, fimEra) : null;
   const erros = {
     nome: validarNome(nome),
-    inicio: inicio == null ? 'Informe o ano de início.' : ocupada(coluna, inicio, item?.id) ? 'Já existe um item nesse ano, nesta coluna.' : null,
-    fim: fimN.trim() && fim == null ? 'Ano inválido.' : fim != null && inicio != null && fim < inicio ? 'O fim não pode ser antes do início.' : null,
+    inicio: semData ? null : inicio == null ? 'Informe o ano de início.' : ocupada(coluna, inicio, item?.id) ? 'Já existe um item nesse ano, nesta coluna.' : null,
+    ancora: semData && refId == null ? 'Escolha o item de referência.' : null,
+    fim: semData ? null : fimN.trim() && fim == null ? 'Ano inválido.' : fim != null && inicio != null && fim < inicio ? 'O fim não pode ser antes do início.' : null,
   };
-  const ok = !erros.nome && !erros.inicio && !erros.fim;
+  const ok = !erros.nome && !erros.inicio && !erros.fim && !erros.ancora;
+  const refItem = refId != null ? itens.find(i => i.id === refId) : undefined;
+  const sugestoesRef = useMemo(() => {
+    const q = buscaRef.trim().toLowerCase();
+    return itens.filter(i => i.id !== item?.id && !i.ancora?.ref).filter(i => !q || i.nome.toLowerCase().includes(q)).slice(0, 6);
+  }, [buscaRef, itens, item]);
 
   const sugestoes = useMemo(() => {
     const q = busca.trim().toLowerCase();
@@ -68,12 +78,13 @@ export function FormItem({ item, preset, itens, ocupada, onSalvar, onRepetir, on
       if (escolhido != null && inicio != null && !ocupada(coluna, inicio)) onRepetir(escolhido, coluna, inicio);
       return;
     }
-    if (!ok || inicio == null) return;
+    if (!ok || (!semData && inicio == null)) return;
     onSalvar({
       nome: nome.trim().replace(/\s+/g, ' '),
       ref: ref.trim() || undefined,
-      inicio, fim: fim ?? undefined,
-      mostrarDuracao: fim != null && duracao ? true : undefined,
+      inicio: semData ? refItem!.inicio : inicio!, fim: semData ? undefined : fim ?? undefined,
+      ancora: semData ? { ref: refId!, lado } : undefined,
+      mostrarDuracao: !semData && fim != null && duracao ? true : undefined,
       links, imagem, coluna, repeticoes: reps.length ? reps : undefined,
     }, item?.id);
   };
@@ -151,6 +162,32 @@ export function FormItem({ item, preset, itens, ocupada, onSalvar, onRepetir, on
             <input value={ref} onChange={e => setRef(e.target.value)} placeholder="Ex.: Gênesis 7:11, 12" />
           </label>
 
+          <label className="check">
+            <input type="checkbox" checked={semData} onChange={e => setSemData(e.target.checked)} />
+            <span>Sem data <i>(fica entre outros itens, numa linha própria)</i></span>
+          </label>
+
+          {semData ? (
+            <div className="campo">
+              <span>Posição <b>*</b></span>
+              <div className="era lado">
+                <button type="button" className={lado === 'antes' ? 'on' : ''} onClick={() => setLado('antes')}>Antes de</button>
+                <button type="button" className={lado === 'depois' ? 'on' : ''} onClick={() => setLado('depois')}>Depois de</button>
+              </div>
+              {refItem && <div className="chips"><button type="button" className="chip" onClick={() => setRefId(null)}>{refItem.nome} <b>×</b></button></div>}
+              {!refItem && (
+                <>
+                  <input value={buscaRef} onChange={e => setBuscaRef(e.target.value)} placeholder="Buscar item de referência…" />
+                  <ul className="sugestoes">
+                    {sugestoesRef.map(s => (
+                      <li key={s.id}><button type="button" onClick={() => { setRefId(s.id); setBuscaRef(''); }}><span>{s.nome}</span><small>{fmtAno(s.inicio)}</small></button></li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {tentou && erros.ancora && <p className="erro">{erros.ancora}</p>}
+            </div>
+          ) : (<>
           <div className="duas">
             <div className="campo">
               <span>Início <b>*</b></span>
@@ -170,10 +207,12 @@ export function FormItem({ item, preset, itens, ocupada, onSalvar, onRepetir, on
             </div>
           </div>
 
-          <motion.label className={`check${fim == null ? ' off' : ''}`} animate={{ opacity: fim == null ? 0.45 : 1 }}>
+</>)}
+
+          {!semData && <motion.label className={`check${fim == null ? ' off' : ''}`} animate={{ opacity: fim == null ? 0.45 : 1 }}>
             <input type="checkbox" disabled={fim == null} checked={duracao && fim != null} onChange={e => setDuracao(e.target.checked)} />
             <span>Mostrar a duração na tabela <i>(barra vertical do início ao fim)</i></span>
-          </motion.label>
+          </motion.label>}
 
           <div className="campo">
             <span>Ligações <i>(opcional)</i></span>

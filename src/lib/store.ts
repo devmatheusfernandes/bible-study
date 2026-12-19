@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import mock from '../data/mock.json';
 import type { Dados, Item } from './tipos';
+import { resolverAncoras } from './util';
 
 const CHAVE = 'bible-study:cronologia:v2';
 
@@ -38,12 +39,12 @@ export function useCronologia() {
         if (tem === deve) return i;
         return { ...i, links: deve ? [...i.links, meuId] : i.links.filter(l => l !== meuId) };
       });
-      return { ...d, itens: [...outros, eu].sort((a, b) => a.id - b.id), proximoId: id ? d.proximoId : d.proximoId + 1 };
+      return { ...d, itens: resolverAncoras([...outros, eu].sort((a, b) => a.id - b.id)), proximoId: id ? d.proximoId : d.proximoId + 1 };
     });
   }, []);
 
   const excluirItem = useCallback((id: number) => {
-    setDados(d => ({ ...d, itens: d.itens.filter(i => i.id !== id).map(i => ({ ...i, links: i.links.filter(l => l !== id) })) }));
+    setDados(d => ({ ...d, itens: resolverAncoras(d.itens.filter(i => i.id !== id).map(i => ({ ...i, links: i.links.filter(l => l !== id) }))) }));
   }, []);
 
   const adicionarRepeticao = useCallback((id: number, coluna: number, inicio: number) => {

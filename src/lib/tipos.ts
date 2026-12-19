@@ -4,6 +4,7 @@ export type Item = {
   ref?: string; // referência bíblica
   inicio: number; // ano: negativo = AEC, positivo = EC
   fim?: number;
+  ancora?: { ref: number; lado: 'antes' | 'depois' }; // sem data: fica numa linha própria logo antes/depois deste item (inicio é calculado)
   mostrarDuracao?: boolean; // desenha a barra de duração na tabela
   links: number[]; // ids de itens ligados (sempre simétrico)
   imagem?: string; // data URL (ícone enviado pelo usuário)

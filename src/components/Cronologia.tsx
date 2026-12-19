@@ -283,7 +283,9 @@ function Interno({ cron }: { cron: Cron }) {
           <div className="eixo" style={{ width: AXIS, height: altura }}>
             {anos.map((a, k) => (
               <div key={a} className="ano" style={{ top: topo[k], height: RH }}>
-                <strong>{Math.abs(a)}</strong><span>{a < 0 ? 'AEC' : 'EC'}</span>
+                {Number.isInteger(a)
+                  ? <><strong>{Math.abs(a)}</strong><span>{a < 0 ? 'AEC' : 'EC'}</span></>
+                  : <span className="sem-data">sem data</span>}
               </div>
             ))}
             <div className="ano novo" style={{ top: topo[anos.length], height: RH }}><span>novo ano</span></div>

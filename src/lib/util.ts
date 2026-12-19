@@ -1,9 +1,37 @@
 import type { Item } from './tipos';
 
-export const fmtAno = (y: number) => (y < 0 ? `${-y} AEC` : `${y} EC`);
+export const fmtAno = (y: number) => !Number.isInteger(y) ? 'sem data' : (y < 0 ? `${-y} AEC` : `${y} EC`);
 
 export const fmtPeriodo = (i: Item) =>
   i.fim != null && i.fim !== i.inicio ? `${fmtAno(i.inicio)} – ${fmtAno(i.fim)}` : fmtAno(i.inicio);
+
+/** Itens sem data ganham uma linha própria entre o item de referência e o vizinho dele.
+ *  O `inicio` deles é só uma posição intermediária calculada aqui. */
+export function resolverAncoras(itens: Item[]): Item[] {
+  const ids = new Set(itens.map(i => i.id));
+  let lista = itens.map(i => (i.ancora && !ids.has(i.ancora.ref) ? { ...i, ancora: undefined } : i));
+  const ancorados = lista.filter(i => i.ancora);
+  if (!ancorados.length) return lista;
+  const feito = new Set(lista.filter(i => !i.ancora).map(i => i.id));
+  const novo = new Map<number, number>();
+  const valor = (i: Item) => novo.get(i.id) ?? i.inicio;
+  let progresso = true;
+  while (progresso) {
+    progresso = false;
+    for (const it of ancorados) {
+      if (feito.has(it.id)) continue;
+      const ref = lista.find(x => x.id === it.ancora!.ref)!;
+      if (!feito.has(ref.id)) continue;
+      const linhas = [...new Set(lista.filter(x => x.id !== it.id && (feito.has(x.id) || !x.ancora)).map(valor))].sort((a, b) => a - b);
+      const r = valor(ref);
+      let v: number;
+      if (it.ancora!.lado === 'depois') { const p = linhas.find(y => y > r); v = p == null ? r + 1 : (r + p) / 2; }
+      else { const a = [...linhas].reverse().find(y => y < r); v = a == null ? r - 1 : (r + a) / 2; }
+      novo.set(it.id, v); feito.add(it.id); progresso = true;
+    }
+  }
+  return lista.map(i => (novo.has(i.id) ? { ...i, inicio: novo.get(i.id)!, fim: undefined, mostrarDuracao: undefined } : i));
+}
 
 export function validarNome(n: string): string | null {
   const t = n.trim();
